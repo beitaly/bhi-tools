@@ -314,6 +314,47 @@
     opacity: 0.8;
   }
 
+  /* ── Black Friday product nav ── */
+  .bf-nav {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+  .bf-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mid);
+    background: var(--grey);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0.4rem 0.8rem;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .bf-btn:hover { border-color: var(--dark-blue); color: var(--dark-blue); }
+  .bf-btn.active { background: var(--dark-blue); color: #fff; border-color: var(--dark-blue); }
+
+  .bf-panel { display: none; }
+  .bf-panel.active { display: block; }
+
+  .bf-badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: #FFF3E0;
+    color: #E65100;
+    border: 1px solid #FFCC80;
+    border-radius: 2px;
+    padding: 0.1rem 0.4rem;
+    margin-left: 0.4rem;
+    vertical-align: middle;
+  }
+
   /* ── 4S difference callout ── */
   .diff-box {
     background: #F3E5F5;
@@ -353,7 +394,7 @@
 
     <p class="pkg-meta">
       VP contact: <strong>Charline</strong> &nbsp;·&nbsp;
-      5 nts (Maggiore + Como) or 7 nts (+ Garda) &nbsp;·&nbsp;
+      5 / 7 / 9 nts (standard) · see Black Friday tab for new BF variants &nbsp;·&nbsp;
       Chain: netto × 1.06 × 1.23 = VP price
     </p>
 
@@ -361,6 +402,7 @@
     <div class="sub-nav">
       <button class="sub-btn active" onclick="showSub('lakes','four')">4★ Standard</button>
       <button class="sub-btn" onclick="showSub('lakes','fours')">4S Superior</button>
+      <button class="sub-btn" onclick="showSub('lakes','bf')">🏷 Black Friday</button>
     </div>
 
     <!-- 4★ sub-panel -->
@@ -607,6 +649,248 @@
       </ol>
 
     </div><!-- /fours sub-panel -->
+
+    <!-- Black Friday sub-panel -->
+    <div id="lakes-sub-bf" class="sub-panel">
+
+      <div class="alert alert-info">⚑ <strong>VP Black Friday products — WTM 2026.</strong> Three new Lakes variants sold under the Black Friday flash sale. Contact: <strong>Charline</strong>. Pricing chain unchanged: netto × 1.06 × 1.23. VAT applies to margin only. Durations 5 / 7 / 9 nts (may change — confirm with Charline at time of booking).</div>
+
+      <!-- BF product selector -->
+      <div class="bf-nav">
+        <button class="bf-btn active" onclick="showBF('v2')">Classic Lakes v2</button>
+        <button class="bf-btn" onclick="showBF('mg')">Maggiore &amp; Garda</button>
+        <button class="bf-btn" onclick="showBF('v3')">Classic Lakes v3</button>
+      </div>
+
+      <!-- ── Classic Lakes v2 ── -->
+      <div id="bf-v2" class="bf-panel active">
+
+        <div class="section-label">Route &amp; experiences</div>
+        <div class="exp-row">
+          <span class="exp-tag exp-orange">Lake Maggiore — Formaggio experience</span>
+          <span class="exp-tag exp-blue">Lake Como — Boat excursion on Lake Como</span>
+          <span class="exp-tag exp-orange">Lake Garda — Wine tasting</span>
+        </div>
+
+        <div class="section-label">Hotels — 4★</div>
+        <div class="legend">
+          <span><span class="dot dot-p"></span>Primary</span>
+          <span><span class="dot dot-a"></span>Alternative</span>
+          <span><span class="dot dot-s"></span>Garda — south shore</span>
+        </div>
+        <div class="hotel-grid">
+          <div class="hotel-col">
+            <div class="col-title">Lake Maggiore</div>
+            <ul class="hotel-list">
+              <li class="primary">Belvedere</li>
+              <li class="primary">Pallanza by LVG Hotel Collection</li>
+              <li class="primary">Milan Speranza au Lac</li>
+            </ul>
+          </div>
+          <div class="hotel-col">
+            <div class="col-title">Lake Como</div>
+            <ul class="hotel-list">
+              <li class="primary">Hotel Cruise</li>
+              <li class="primary">Axolute Comfort Hotel</li>
+              <li class="primary">Inverigo Hotel</li>
+            </ul>
+          </div>
+          <div class="hotel-col">
+            <div class="col-title">Lake Garda</div>
+            <ul class="hotel-list">
+              <li class="primary garda-south">Acquaviva del Garda <span style="font-size:0.65rem;color:var(--orange)">· Desenzano</span></li>
+              <li class="primary garda-south">The Ziba Hotel &amp; Spa <span style="font-size:0.65rem;color:var(--orange)">· Peschiera</span></li>
+              <li class="primary garda-south">Villa Maria <span style="font-size:0.65rem;color:var(--orange)">· Desenzano</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="section-label">Hotels — 4S Superior</div>
+        <div class="hotel-grid">
+          <div class="hotel-col">
+            <div class="col-title">Lake Maggiore — 4S</div>
+            <ul class="hotel-list">
+              <li class="primary">Majestic</li>
+              <li class="primary">Astoria</li>
+              <li class="primary">Bel Sit</li>
+            </ul>
+          </div>
+          <div class="hotel-col">
+            <div class="col-title">Lake Como — 4S</div>
+            <ul class="hotel-list">
+              <li class="primary">Asnigo</li>
+              <li class="primary">Como (hotel)</li>
+              <li class="primary">Seven Park</li>
+            </ul>
+          </div>
+          <div class="hotel-col">
+            <div class="col-title">Lake Garda — 4S</div>
+            <ul class="hotel-list">
+              <li class="primary garda-south">San Vigilio</li>
+              <li class="primary garda-south">Hotel Villa Paradiso</li>
+              <li class="primary garda-south">Palace / Aquila d'Oro <span style="font-size:0.65rem;color:var(--orange)">· Desenzano</span></li>
+            </ul>
+          </div>
+        </div>
+
+      </div><!-- /bf-v2 -->
+
+      <!-- ── Maggiore & Garda ── -->
+      <div id="bf-mg" class="bf-panel">
+
+        <div class="section-label">Route &amp; experiences</div>
+        <div class="exp-row">
+          <span class="exp-tag exp-blue">Lake Maggiore — Battello (boat)</span>
+          <span class="exp-tag exp-blue">Lake Como — Excursion only (5 nts) / Battello (7 nts)</span>
+          <span class="exp-tag exp-blue">Lake Garda — Boat excursion on Lake Garda</span>
+        </div>
+        <div class="alert alert-warn" style="margin-bottom:1.25rem;">⚠ <strong>Lake Como — verify guarded parking (parcheggi custoditi)</strong> at the Como hotel before confirming. This applies to both 5-night (excursion-only) and 7-night (battello) variants.</div>
+
+        <div class="section-label">Hotels — 4★</div>
+        <div class="legend">
+          <span><span class="dot dot-p"></span>Primary</span>
+          <span><span class="dot dot-a"></span>Alternative</span>
+          <span><span class="dot dot-s"></span>Garda — south shore</span>
+        </div>
+        <div class="hotel-grid">
+          <div class="hotel-col">
+            <div class="col-title">Lake Maggiore</div>
+            <ul class="hotel-list">
+              <li class="primary">Belvedere</li>
+              <li class="primary">Pallanza by LVG Hotel Collection</li>
+              <li class="primary">Milan Speranza au Lac</li>
+            </ul>
+          </div>
+          <div class="hotel-col">
+            <div class="col-title">Lake Como</div>
+            <ul class="hotel-list">
+              <li class="primary">Hotel Cruise</li>
+              <li class="primary">Axolute Comfort Hotel</li>
+              <li class="primary">Inverigo Hotel</li>
+            </ul>
+          </div>
+          <div class="hotel-col">
+            <div class="col-title">Lake Garda</div>
+            <ul class="hotel-list">
+              <li class="primary garda-south">Acquaviva del Garda <span style="font-size:0.65rem;color:var(--orange)">· Desenzano</span></li>
+              <li class="primary garda-south">The Ziba Hotel &amp; Spa <span style="font-size:0.65rem;color:var(--orange)">· Peschiera</span></li>
+              <li class="primary garda-south">Villa Maria <span style="font-size:0.65rem;color:var(--orange)">· Desenzano</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="section-label">Hotels — 4S Superior</div>
+        <div class="hotel-grid">
+          <div class="hotel-col">
+            <div class="col-title">Lake Maggiore — 4S</div>
+            <ul class="hotel-list">
+              <li class="primary">Majestic</li>
+              <li class="primary">Astoria</li>
+              <li class="primary">Bel Sit</li>
+            </ul>
+          </div>
+          <div class="hotel-col">
+            <div class="col-title">Lake Como — 4S</div>
+            <ul class="hotel-list">
+              <li class="primary">Asnigo</li>
+              <li class="primary">Como (hotel)</li>
+              <li class="primary">Seven Park</li>
+            </ul>
+          </div>
+          <div class="hotel-col">
+            <div class="col-title">Lake Garda — 4S</div>
+            <ul class="hotel-list">
+              <li class="primary garda-south">San Vigilio</li>
+              <li class="primary garda-south">Hotel Villa Paradiso</li>
+              <li class="primary garda-south">Palace / Aquila d'Oro <span style="font-size:0.65rem;color:var(--orange)">· Desenzano</span></li>
+            </ul>
+          </div>
+        </div>
+
+      </div><!-- /bf-mg -->
+
+      <!-- ── Classic Lakes v3 ── -->
+      <div id="bf-v3" class="bf-panel">
+
+        <div class="section-label">Route &amp; experiences</div>
+        <div class="exp-row">
+          <span class="exp-tag exp-blue">Lake Maggiore — Battello (boat)</span>
+          <span class="exp-tag exp-green">Lake Lecco — Street food tour Lecco</span>
+          <span class="exp-tag exp-orange">Lake Garda — Wine tasting</span>
+        </div>
+
+        <div class="section-label">Hotels — 4★</div>
+        <div class="legend">
+          <span><span class="dot dot-p"></span>Primary</span>
+          <span><span class="dot dot-s"></span>Garda — south shore</span>
+        </div>
+        <div class="hotel-grid">
+          <div class="hotel-col">
+            <div class="col-title">Lake Maggiore</div>
+            <ul class="hotel-list">
+              <li class="primary">Belvedere</li>
+              <li class="primary">Pallanza by LVG Hotel Collection</li>
+              <li class="primary">Milan Speranza au Lac</li>
+            </ul>
+          </div>
+          <div class="hotel-col">
+            <div class="col-title">Lake Lecco</div>
+            <ul class="hotel-list">
+              <li class="primary">NH Lecco Pontevecchio</li>
+              <li class="primary">Red's Redaelli Hotel</li>
+            </ul>
+          </div>
+          <div class="hotel-col">
+            <div class="col-title">Lake Garda</div>
+            <ul class="hotel-list">
+              <li class="primary garda-south">Acquaviva del Garda <span style="font-size:0.65rem;color:var(--orange)">· Desenzano</span></li>
+              <li class="primary garda-south">The Ziba Hotel &amp; Spa <span style="font-size:0.65rem;color:var(--orange)">· Peschiera</span></li>
+              <li class="primary garda-south">Villa Maria <span style="font-size:0.65rem;color:var(--orange)">· Desenzano</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="section-label">Hotels — 4S Superior</div>
+        <div class="hotel-grid">
+          <div class="hotel-col">
+            <div class="col-title">Lake Maggiore — 4S</div>
+            <ul class="hotel-list">
+              <li class="primary">Majestic</li>
+              <li class="primary">Astoria</li>
+              <li class="primary">Bel Sit</li>
+            </ul>
+          </div>
+          <div class="hotel-col">
+            <div class="col-title">Lake Lecco — 4S</div>
+            <ul class="hotel-list">
+              <li class="primary">Griso Collection Hotel</li>
+            </ul>
+          </div>
+          <div class="hotel-col">
+            <div class="col-title">Lake Garda — 4S</div>
+            <ul class="hotel-list">
+              <li class="primary garda-south">San Vigilio</li>
+              <li class="primary garda-south">Hotel Villa Paradiso</li>
+              <li class="primary garda-south">Palace / Aquila d'Oro <span style="font-size:0.65rem;color:var(--orange)">· Desenzano</span></li>
+            </ul>
+          </div>
+        </div>
+
+      </div><!-- /bf-v3 -->
+
+      <hr class="divider">
+      <div class="section-label">Step-by-step procedure (all BF products)</div>
+      <ol class="steps">
+        <li><span class="step-n">01</span><div class="step-body">Receive VP confirmation. Identify the BF product (Classic v2 / Maggiore &amp; Garda / Classic v3), tier (4★ or 4S), duration (5 / 7 / 9 nts), and variant.<div class="step-note">Confirm durations with Charline — these may change from the original flash sale spec.</div></div></li>
+        <li><span class="step-n">02</span><div class="step-body">Check availability at primary hotels for each lake stop. Apply the tier-appropriate hotel list above.</div></li>
+        <li><span class="step-n">03</span><div class="step-body">For <strong>Maggiore &amp; Garda</strong>: confirm guarded parking (parcheggi custoditi) availability at the Lake Como hotel before finalising.</div></li>
+        <li><span class="step-n">04</span><div class="step-body">Reserve hotels via the correct OTA. Record invoice references and batch totals in the pivot DETAILS column.</div></li>
+        <li><span class="step-n">05</span><div class="step-body">Book the product's experience(s) — see tags above. Boat tickets via Navigazione Laghi direct; wine tasting via BHI B2B manual; street food tour (v3 / Lecco) — confirm supplier with Concezio.<div class="step-note">⚠ Boat Ticket app — DO NOT use in production (Nexi session-bound issue unresolved).</div></div></li>
+        <li><span class="step-n">06</span><div class="step-body">Enter all costs in the pivot (tab: 2026-new). One row per supplier payment. Code = client surname. Pricing: netto × 1.06 × 1.23 — VAT on margin only.</div></li>
+        <li><span class="step-n">07</span><div class="step-body">Generate voucher and send to client. Mark <code>voucher_ready = yes</code> in the Boat Tickets tab.</div></li>
+      </ol>
+
+    </div><!-- /bf sub-panel -->
 
   </div><!-- /panel-lakes -->
 
@@ -967,6 +1251,13 @@ function show(id) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('panel-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+function showBF(id) {
+  document.querySelectorAll('.bf-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.bf-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('bf-' + id).classList.add('active');
   event.currentTarget.classList.add('active');
 }
 
