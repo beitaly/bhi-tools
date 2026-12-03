@@ -394,264 +394,17 @@
 
     <p class="pkg-meta">
       VP contact: <strong>Charline</strong> &nbsp;·&nbsp;
-      5 / 7 / 9 nts (standard) · see Black Friday tab for new BF variants &nbsp;·&nbsp;
-      Chain: netto × 1.06 × 1.23 = VP price
+      Chain: netto × 1.06 × 1.23 = VP price (VAT on margin only)
     </p>
 
-    <!-- sub-tabs -->
+    <!-- top-level Lakes sub-tabs -->
     <div class="sub-nav">
-      <button class="sub-btn active" onclick="showSub('lakes','four')">4★ Standard</button>
-      <button class="sub-btn" onclick="showSub('lakes','fours')">4S Superior</button>
-      <button class="sub-btn" onclick="showSub('lakes','bf')">🏷 Black Friday</button>
+      <button class="sub-btn active" onclick="showSub('lakes','bf')">🏷 Black Friday</button>
+      <button class="sub-btn" onclick="showSub('lakes','2026')">2026</button>
     </div>
 
-    <!-- 4★ sub-panel -->
-    <div id="lakes-sub-four" class="sub-panel active">
-
-      <div class="section-label">Hotels</div>
-      <div class="legend">
-        <span><span class="dot dot-p"></span>Primary (used in 2026)</span>
-        <span><span class="dot dot-a"></span>Alternative (in ratesheet)</span>
-        <span><span class="dot dot-s"></span>Garda — Desenzano / Sirmione / Peschiera area</span>
-      </div>
-
-      <div class="hotel-grid">
-
-        <div class="hotel-col">
-          <div class="col-title">Lake Maggiore · 3 nts</div>
-          <ul class="hotel-list">
-            <li class="primary">Pallanza by LVG Hotel Collection</li>
-            <li class="primary">Milan Speranza au Lac</li>
-            <li class="alt">Villa Paradiso</li>
-            <li class="alt">Grand Hotel Majestic</li>
-            <li class="alt">Hotel La Palma</li>
-            <li class="alt">Îles Borromées</li>
-            <li class="alt">Astoria</li>
-            <li class="alt">De Charme Laveno</li>
-            <li class="alt">Hotel Cannero Lakeside Resort</li>
-            <li class="alt">Ghiffa</li>
-            <li class="alt">Ancora</li>
-            <li class="alt">Bel Sit</li>
-            <li class="alt">Relais Villa Porta</li>
-            <li class="alt">Regina Palace</li>
-          </ul>
-        </div>
-
-        <div class="hotel-col">
-          <div class="col-title">Lake Como · 2 nts</div>
-          <ul class="hotel-list">
-            <li class="primary">Barchetta Excelsior</li>
-            <li class="primary">Asnigo</li>
-            <li class="primary">Como (hotel)</li>
-            <li class="primary">Axolute Comfort</li>
-            <li class="alt">Albavilla Hotel & Co.</li>
-            <li class="alt">Albergo Le Due Corti</li>
-            <li class="alt">NH Lecco Pontevecchio</li>
-            <li class="alt">Grand Hotel Menaggio</li>
-            <li class="alt">Belvedere (Menaggio)</li>
-            <li class="alt">Red's Radaelli</li>
-            <li class="alt">Griso Collection</li>
-            <li class="alt">Seven Park</li>
-            <li class="alt">Hotel Villa Cipressi</li>
-            <li class="alt">Royal Victoria</li>
-            <li class="alt">Hilton Lake Como</li>
-            <li class="alt">Sheraton Lake Como</li>
-            <li class="alt">Palace Hotel Lake Como</li>
-            <li class="alt">BW Leonardo da Vinci</li>
-          </ul>
-        </div>
-
-        <div class="hotel-col">
-          <div class="col-title">Lake Garda · 2 nts (7 nts only)</div>
-          <ul class="hotel-list">
-            <li class="primary garda-south">Acquaviva del Garda <span style="font-size:0.65rem;color:var(--orange)">· Desenzano</span></li>
-            <li class="primary garda-south">The Ziba Hotel & Spa <span style="font-size:0.65rem;color:var(--orange)">· Peschiera</span></li>
-            <li class="primary garda-south">Donna Silvia <span style="font-size:0.65rem;color:var(--orange)">· Manerba/Desenzano area</span></li>
-            <li class="primary garda-south">Flaminia <span style="font-size:0.65rem;color:var(--orange)">· Sirmione</span></li>
-
-            <li class="sub-heading">Sirmione</li>
-            <li class="alt garda-south">Alevic Hotel Sirmione</li>
-            <li class="alt garda-south">Hotel Ocelle Thermae & Spa</li>
-            <li class="alt garda-south">HI Hotels Sirmione Lakeview Pool</li>
-            <li class="alt garda-south">Hotel Continental Wellness & Spa</li>
-            <li class="alt garda-south">Hotel Sirmione Terme</li>
-            <li class="alt garda-south">Du Parc</li>
-
-            <li class="sub-heading">Desenzano / Peschiera</li>
-            <li class="alt garda-south">Kristal Palace</li>
-            <li class="alt garda-south">Villa Paradiso Suite</li>
-            <li class="alt garda-south">Hotel Europa</li>
-            <li class="alt garda-south">Hotel Bella Italia</li>
-            <li class="alt garda-south">Sisan Family Resort</li>
-            <li class="alt garda-south">Le Ali del Frassino</li>
-            <li class="alt garda-south">TH Lazise – Hotel Parchi del Garda</li>
-            <li class="alt garda-south">Active Hotel Paradiso & Golf</li>
-            <li class="alt garda-south">Enjoy Garda</li>
-            <li class="alt garda-south">Caesius Thermae & Spa Resort</li>
-
-            <li class="sub-heading">Other areas (Riva / Garda town / Lake shore)</li>
-            <li class="alt">Grand Hotel Riva</li>
-            <li class="alt">Hotel Portici Romantik & Wellness</li>
-            <li class="alt">Arco Smart Hotel</li>
-            <li class="alt">Hotel Luise</li>
-            <li class="alt">Hotel Sole Relax & Panorama</li>
-            <li class="alt">Hotel Aquila d'Oro</li>
-            <li class="alt">Hotel Boffenigo The Golden Hour</li>
-            <li class="alt">Du Lac et Du Parc</li>
-            <li class="alt">Grand Hotel Liberty</li>
-            <li class="alt">Garda Bellevue</li>
-            <li class="alt">Rivalta Life Style Hotel</li>
-            <li class="alt">Splendid Sole</li>
-            <li class="alt">Savoy Palace</li>
-            <li class="alt">Monastero Resort & Spa</li>
-            <li class="alt">Poiano Resort</li>
-            <li class="alt">Villa Arcadio Hotel & Resort</li>
-          </ul>
-        </div>
-
-      </div><!-- /hotel-grid -->
-
-      <div class="section-label">Experiences included</div>
-      <div class="exp-row">
-        <span class="exp-tag exp-blue">Navigazione Laghi — Maggiore boat (all variants)</span>
-        <span class="exp-tag exp-blue">Navigazione Laghi — Como cruise (7 nts only)</span>
-        <span class="exp-tag exp-orange">Wine tasting — BHI B2B manual (all variants)</span>
-        <span class="exp-tag exp-blue">Sirm boat — Garda (select packages)</span>
-      </div>
-
-      <div class="section-label">Booking systems</div>
-      <div class="sys-list">
-        <span class="sys-tag">Hotelston</span>
-        <span class="sys-tag">Xenia</span>
-        <span class="sys-tag">AIC</span>
-        <span class="sys-tag">Restel</span>
-        <span class="sys-tag">Methabook</span>
-        <span class="sys-tag">Pallanza direct</span>
-        <span class="sys-tag">Pruvo (rate monitoring)</span>
-      </div>
-
-      <hr class="divider">
-      <div class="section-label">Step-by-step procedure</div>
-      <ol class="steps">
-        <li><span class="step-n">01</span><div class="step-body">Receive VP confirmation. Note surname, pax, travel dates, product code, and variant (4★ or 4S, 5 or 7 nts).<div class="step-note">Check the Boat Tickets tab in the pivot for any existing entry first.</div></div></li>
-        <li><span class="step-n">02</span><div class="step-body">Check availability at primary hotels. Start with Pallanza (Maggiore) and Barchetta (Como). For Garda, try Acquaviva or Ziba in the Desenzano/Peschiera area first.</div></li>
-        <li><span class="step-n">03</span><div class="step-body">Reserve hotels via the correct OTA. Record invoice references and batch totals in the pivot DETAILS column (e.g. "in 1622.07").</div></li>
-        <li><span class="step-n">04</span><div class="step-body">Book Navigazione Laghi boat tickets.<div class="step-note" style="color:var(--warn-txt);font-weight:500;">⚠ Boat Ticket app — DO NOT use in production (Nexi session-bound issue unresolved). Book directly with Navigazione Laghi in an unbroken browser session.</div></div></li>
-        <li><span class="step-n">05</span><div class="step-body">Book wine tasting via BHI B2B system (manual). Note supplier reference.</div></li>
-        <li><span class="step-n">06</span><div class="step-body">Enter all costs in the 2026 Bookings Pivot (tab: 2026-new). One row per supplier payment. Code = client surname.</div></li>
-        <li><span class="step-n">07</span><div class="step-body">Generate voucher and send to client. Mark <code>voucher_ready = yes</code> in the Boat Tickets tab.</div></li>
-      </ol>
-
-    </div><!-- /four sub-panel -->
-
-    <!-- 4S sub-panel -->
-    <div id="lakes-sub-fours" class="sub-panel">
-
-      <div class="diff-box">
-        <strong>4S vs 4★:</strong> The 4S tier uses the same hotel pool and itinerary structure, but only the upper-end properties within each destination have rates loaded for this category. The booking procedure is identical — the difference is which hotels you book, not how you book them. Rates are higher; the pricing chain is the same (netto × 1.06 × 1.23).
-      </div>
-
-      <div class="section-label">Hotels — 4S tier properties</div>
-      <div class="legend">
-        <span><span class="dot dot-p"></span>Primary (confirmed in 2026 bookings)</span>
-        <span><span class="dot dot-a"></span>Alternative (in 4S ratesheet)</span>
-        <span><span class="dot dot-s"></span>Garda — Desenzano / Sirmione / Peschiera area</span>
-      </div>
-
-      <div class="hotel-grid">
-
-        <div class="hotel-col">
-          <div class="col-title">Lake Maggiore · 3 nts</div>
-          <ul class="hotel-list">
-            <li class="primary">Pallanza by LVG Hotel Collection</li>
-            <li class="alt">Grand Hotel Majestic</li>
-            <li class="alt">Hotel La Palma</li>
-            <li class="alt">Îles Borromées</li>
-            <li class="alt">De Charme Laveno</li>
-            <li class="alt">Astoria</li>
-            <li class="alt">Bel Sit</li>
-            <li class="alt">Villa Paradiso</li>
-          </ul>
-          <p style="font-size:0.7rem;color:var(--mid);margin-top:0.5rem;">Same pool as 4★; only properties with 4S-level rates active.</p>
-        </div>
-
-        <div class="hotel-col">
-          <div class="col-title">Lake Como · 2 nts</div>
-          <ul class="hotel-list">
-            <li class="primary">Barchetta Excelsior</li>
-            <li class="primary">Asnigo</li>
-            <li class="primary">Como (hotel)</li>
-            <li class="alt">Castello di Casiglio</li>
-            <li class="alt">Hilton Lake Como</li>
-            <li class="alt">Sheraton Lake Como</li>
-            <li class="alt">Palace Hotel Lake Como</li>
-            <li class="alt">Metropole Suisse</li>
-            <li class="alt">Grand Hotel Menaggio</li>
-            <li class="alt">Belvedere (Menaggio)</li>
-            <li class="alt">Griso Collection</li>
-            <li class="alt">Villa Flori</li>
-            <li class="alt">Hotel Villa Cipressi</li>
-            <li class="alt">Royal Victoria</li>
-          </ul>
-        </div>
-
-        <div class="hotel-col">
-          <div class="col-title">Lake Garda · 2 nts (7 nts only)</div>
-          <ul class="hotel-list">
-            <li class="primary garda-south">Acquaviva del Garda <span style="font-size:0.65rem;color:var(--orange)">· Desenzano</span></li>
-            <li class="primary garda-south">The Ziba Hotel & Spa <span style="font-size:0.65rem;color:var(--orange)">· Peschiera</span></li>
-            <li class="primary garda-south">Donna Silvia <span style="font-size:0.65rem;color:var(--orange)">· Manerba/Desenzano area</span></li>
-
-            <li class="sub-heading">Sirmione</li>
-            <li class="alt garda-south">Hotel Ocelle Thermae & Spa</li>
-            <li class="alt garda-south">Alevic Hotel Sirmione</li>
-            <li class="alt garda-south">Hotel Continental Wellness & Spa</li>
-            <li class="alt garda-south">Hotel Sirmione Terme</li>
-
-            <li class="sub-heading">Desenzano / Peschiera</li>
-            <li class="alt garda-south">Hotel Europa Skypool & Panorama</li>
-            <li class="alt garda-south">Kristal Palace</li>
-            <li class="alt garda-south">Le Ali del Frassino</li>
-
-            <li class="sub-heading">Other lake shore</li>
-            <li class="alt">Grand Hotel Riva</li>
-            <li class="alt">Du Lac et Du Parc</li>
-            <li class="alt">Grand Hotel Liberty</li>
-            <li class="alt">Savoy Palace</li>
-            <li class="alt">Monastero Resort & Spa</li>
-            <li class="alt">Splendid Sole</li>
-            <li class="alt">Garda Bellevue</li>
-            <li class="alt">Villa Arcadio Hotel & Resort</li>
-          </ul>
-        </div>
-
-      </div><!-- /hotel-grid -->
-
-      <div class="section-label">Experiences included</div>
-      <div class="exp-row">
-        <span class="exp-tag exp-blue">Navigazione Laghi — Maggiore boat (all variants)</span>
-        <span class="exp-tag exp-blue">Navigazione Laghi — Como cruise (7 nts only)</span>
-        <span class="exp-tag exp-orange">Wine tasting — BHI B2B manual (all variants)</span>
-        <span class="exp-tag exp-blue">Sirm boat — Garda (select packages)</span>
-      </div>
-
-      <hr class="divider">
-      <div class="section-label">Step-by-step procedure</div>
-      <p class="step-note" style="margin-bottom:0.75rem;">Identical to 4★ — same OTAs, same steps, same pivot entry logic. Differences: higher netto rates, upper-tier hotel selection only.</p>
-      <ol class="steps">
-        <li><span class="step-n">01</span><div class="step-body">Receive VP confirmation. Confirm it is the 4S variant (product name contains "4S" or "Superior"). Note pax, travel dates, and duration (5 or 7 nts).</div></li>
-        <li><span class="step-n">02</span><div class="step-body">Check availability at 4S-tier primary hotels. Pallanza (Maggiore), Barchetta or Asnigo (Como), Acquaviva or Ziba in the Desenzano/Peschiera area (Garda).<div class="step-note">Do not fall back to 4★-only hotels (e.g. Axolute Comfort, BW Leonardo da Vinci) — these are outside the 4S tier.</div></div></li>
-        <li><span class="step-n">03</span><div class="step-body">Reserve via the correct OTA. Log invoice refs and batch totals in pivot DETAILS column.</div></li>
-        <li><span class="step-n">04</span><div class="step-body">Book Navigazione Laghi boat tickets directly (not via the app — Nexi issue still open).</div></li>
-        <li><span class="step-n">05</span><div class="step-body">Book wine tasting via BHI B2B (manual). Note reference.</div></li>
-        <li><span class="step-n">06</span><div class="step-body">Enter all costs in pivot (tab: 2026-new). Code = client surname.</div></li>
-        <li><span class="step-n">07</span><div class="step-body">Send voucher. Mark <code>voucher_ready = yes</code> in Boat Tickets tab.</div></li>
-      </ol>
-
-    </div><!-- /fours sub-panel -->
-
-    <!-- Black Friday sub-panel -->
-    <div id="lakes-sub-bf" class="sub-panel">
+    <!-- ── BLACK FRIDAY sub-panel (now top-level) ── -->
+    <div id="lakes-sub-bf" class="sub-panel active">
 
       <div class="alert alert-info">⚑ <strong>VP Black Friday products — WTM 2026.</strong> Three new Lakes variants sold under the Black Friday flash sale. Contact: <strong>Charline</strong>. Pricing chain unchanged: netto × 1.06 × 1.23. VAT applies to margin only. Durations 5 / 7 / 9 nts (may change — confirm with Charline at time of booking).</div>
 
@@ -891,6 +644,263 @@
       </ol>
 
     </div><!-- /bf sub-panel -->
+
+    <!-- ── 2026 sub-panel ── -->
+    <div id="lakes-sub-2026" class="sub-panel">
+
+      <!-- inner 4★ / 4S nav -->
+      <div class="sub-nav" style="margin-top:0.5rem;" id="nav-2026">
+        <button class="sub-btn active" onclick="showSub2026('four')">4★ Standard</button>
+        <button class="sub-btn" onclick="showSub2026('fours')">4S Superior</button>
+      </div>
+
+    <!-- 4★ sub-panel -->
+    <div id="l2026-four" class="sub-panel active">
+
+      <div class="section-label">Hotels</div>
+      <div class="legend">
+        <span><span class="dot dot-p"></span>Primary (used in 2026)</span>
+        <span><span class="dot dot-a"></span>Alternative (in ratesheet)</span>
+        <span><span class="dot dot-s"></span>Garda — Desenzano / Sirmione / Peschiera area</span>
+      </div>
+
+      <div class="hotel-grid">
+
+        <div class="hotel-col">
+          <div class="col-title">Lake Maggiore · 3 nts</div>
+          <ul class="hotel-list">
+            <li class="primary">Pallanza by LVG Hotel Collection</li>
+            <li class="primary">Milan Speranza au Lac</li>
+            <li class="alt">Villa Paradiso</li>
+            <li class="alt">Grand Hotel Majestic</li>
+            <li class="alt">Hotel La Palma</li>
+            <li class="alt">Îles Borromées</li>
+            <li class="alt">Astoria</li>
+            <li class="alt">De Charme Laveno</li>
+            <li class="alt">Hotel Cannero Lakeside Resort</li>
+            <li class="alt">Ghiffa</li>
+            <li class="alt">Ancora</li>
+            <li class="alt">Bel Sit</li>
+            <li class="alt">Relais Villa Porta</li>
+            <li class="alt">Regina Palace</li>
+          </ul>
+        </div>
+
+        <div class="hotel-col">
+          <div class="col-title">Lake Como · 2 nts</div>
+          <ul class="hotel-list">
+            <li class="primary">Barchetta Excelsior</li>
+            <li class="primary">Asnigo</li>
+            <li class="primary">Como (hotel)</li>
+            <li class="primary">Axolute Comfort</li>
+            <li class="alt">Albavilla Hotel & Co.</li>
+            <li class="alt">Albergo Le Due Corti</li>
+            <li class="alt">NH Lecco Pontevecchio</li>
+            <li class="alt">Grand Hotel Menaggio</li>
+            <li class="alt">Belvedere (Menaggio)</li>
+            <li class="alt">Red's Radaelli</li>
+            <li class="alt">Griso Collection</li>
+            <li class="alt">Seven Park</li>
+            <li class="alt">Hotel Villa Cipressi</li>
+            <li class="alt">Royal Victoria</li>
+            <li class="alt">Hilton Lake Como</li>
+            <li class="alt">Sheraton Lake Como</li>
+            <li class="alt">Palace Hotel Lake Como</li>
+            <li class="alt">BW Leonardo da Vinci</li>
+          </ul>
+        </div>
+
+        <div class="hotel-col">
+          <div class="col-title">Lake Garda · 2 nts (7 nts only)</div>
+          <ul class="hotel-list">
+            <li class="primary garda-south">Acquaviva del Garda <span style="font-size:0.65rem;color:var(--orange)">· Desenzano</span></li>
+            <li class="primary garda-south">The Ziba Hotel & Spa <span style="font-size:0.65rem;color:var(--orange)">· Peschiera</span></li>
+            <li class="primary garda-south">Donna Silvia <span style="font-size:0.65rem;color:var(--orange)">· Manerba/Desenzano area</span></li>
+            <li class="primary garda-south">Flaminia <span style="font-size:0.65rem;color:var(--orange)">· Sirmione</span></li>
+
+            <li class="sub-heading">Sirmione</li>
+            <li class="alt garda-south">Alevic Hotel Sirmione</li>
+            <li class="alt garda-south">Hotel Ocelle Thermae & Spa</li>
+            <li class="alt garda-south">HI Hotels Sirmione Lakeview Pool</li>
+            <li class="alt garda-south">Hotel Continental Wellness & Spa</li>
+            <li class="alt garda-south">Hotel Sirmione Terme</li>
+            <li class="alt garda-south">Du Parc</li>
+
+            <li class="sub-heading">Desenzano / Peschiera</li>
+            <li class="alt garda-south">Kristal Palace</li>
+            <li class="alt garda-south">Villa Paradiso Suite</li>
+            <li class="alt garda-south">Hotel Europa</li>
+            <li class="alt garda-south">Hotel Bella Italia</li>
+            <li class="alt garda-south">Sisan Family Resort</li>
+            <li class="alt garda-south">Le Ali del Frassino</li>
+            <li class="alt garda-south">TH Lazise – Hotel Parchi del Garda</li>
+            <li class="alt garda-south">Active Hotel Paradiso & Golf</li>
+            <li class="alt garda-south">Enjoy Garda</li>
+            <li class="alt garda-south">Caesius Thermae & Spa Resort</li>
+
+            <li class="sub-heading">Other areas (Riva / Garda town / Lake shore)</li>
+            <li class="alt">Grand Hotel Riva</li>
+            <li class="alt">Hotel Portici Romantik & Wellness</li>
+            <li class="alt">Arco Smart Hotel</li>
+            <li class="alt">Hotel Luise</li>
+            <li class="alt">Hotel Sole Relax & Panorama</li>
+            <li class="alt">Hotel Aquila d'Oro</li>
+            <li class="alt">Hotel Boffenigo The Golden Hour</li>
+            <li class="alt">Du Lac et Du Parc</li>
+            <li class="alt">Grand Hotel Liberty</li>
+            <li class="alt">Garda Bellevue</li>
+            <li class="alt">Rivalta Life Style Hotel</li>
+            <li class="alt">Splendid Sole</li>
+            <li class="alt">Savoy Palace</li>
+            <li class="alt">Monastero Resort & Spa</li>
+            <li class="alt">Poiano Resort</li>
+            <li class="alt">Villa Arcadio Hotel & Resort</li>
+          </ul>
+        </div>
+
+      </div><!-- /hotel-grid -->
+
+      <div class="section-label">Experiences included</div>
+      <div class="exp-row">
+        <span class="exp-tag exp-blue">Navigazione Laghi — Maggiore boat (all variants)</span>
+        <span class="exp-tag exp-blue">Navigazione Laghi — Como cruise (7 nts only)</span>
+        <span class="exp-tag exp-orange">Wine tasting — BHI B2B manual (all variants)</span>
+        <span class="exp-tag exp-blue">Sirm boat — Garda (select packages)</span>
+      </div>
+
+      <div class="section-label">Booking systems</div>
+      <div class="sys-list">
+        <span class="sys-tag">Hotelston</span>
+        <span class="sys-tag">Xenia</span>
+        <span class="sys-tag">AIC</span>
+        <span class="sys-tag">Restel</span>
+        <span class="sys-tag">Methabook</span>
+        <span class="sys-tag">Pallanza direct</span>
+        <span class="sys-tag">Pruvo (rate monitoring)</span>
+      </div>
+
+      <hr class="divider">
+      <div class="section-label">Step-by-step procedure</div>
+      <ol class="steps">
+        <li><span class="step-n">01</span><div class="step-body">Receive VP confirmation. Note surname, pax, travel dates, product code, and variant (4★ or 4S, 5 or 7 nts).<div class="step-note">Check the Boat Tickets tab in the pivot for any existing entry first.</div></div></li>
+        <li><span class="step-n">02</span><div class="step-body">Check availability at primary hotels. Start with Pallanza (Maggiore) and Barchetta (Como). For Garda, try Acquaviva or Ziba in the Desenzano/Peschiera area first.</div></li>
+        <li><span class="step-n">03</span><div class="step-body">Reserve hotels via the correct OTA. Record invoice references and batch totals in the pivot DETAILS column (e.g. "in 1622.07").</div></li>
+        <li><span class="step-n">04</span><div class="step-body">Book Navigazione Laghi boat tickets.<div class="step-note" style="color:var(--warn-txt);font-weight:500;">⚠ Boat Ticket app — DO NOT use in production (Nexi session-bound issue unresolved). Book directly with Navigazione Laghi in an unbroken browser session.</div></div></li>
+        <li><span class="step-n">05</span><div class="step-body">Book wine tasting via BHI B2B system (manual). Note supplier reference.</div></li>
+        <li><span class="step-n">06</span><div class="step-body">Enter all costs in the 2026 Bookings Pivot (tab: 2026-new). One row per supplier payment. Code = client surname.</div></li>
+        <li><span class="step-n">07</span><div class="step-body">Generate voucher and send to client. Mark <code>voucher_ready = yes</code> in the Boat Tickets tab.</div></li>
+      </ol>
+
+    </div><!-- /four sub-panel -->
+
+    <!-- 4S sub-panel -->
+    <div id="l2026-fours" class="sub-panel">
+
+      <div class="diff-box">
+        <strong>4S vs 4★:</strong> The 4S tier uses the same hotel pool and itinerary structure, but only the upper-end properties within each destination have rates loaded for this category. The booking procedure is identical — the difference is which hotels you book, not how you book them. Rates are higher; the pricing chain is the same (netto × 1.06 × 1.23).
+      </div>
+
+      <div class="section-label">Hotels — 4S tier properties</div>
+      <div class="legend">
+        <span><span class="dot dot-p"></span>Primary (confirmed in 2026 bookings)</span>
+        <span><span class="dot dot-a"></span>Alternative (in 4S ratesheet)</span>
+        <span><span class="dot dot-s"></span>Garda — Desenzano / Sirmione / Peschiera area</span>
+      </div>
+
+      <div class="hotel-grid">
+
+        <div class="hotel-col">
+          <div class="col-title">Lake Maggiore · 3 nts</div>
+          <ul class="hotel-list">
+            <li class="primary">Pallanza by LVG Hotel Collection</li>
+            <li class="alt">Grand Hotel Majestic</li>
+            <li class="alt">Hotel La Palma</li>
+            <li class="alt">Îles Borromées</li>
+            <li class="alt">De Charme Laveno</li>
+            <li class="alt">Astoria</li>
+            <li class="alt">Bel Sit</li>
+            <li class="alt">Villa Paradiso</li>
+          </ul>
+          <p style="font-size:0.7rem;color:var(--mid);margin-top:0.5rem;">Same pool as 4★; only properties with 4S-level rates active.</p>
+        </div>
+
+        <div class="hotel-col">
+          <div class="col-title">Lake Como · 2 nts</div>
+          <ul class="hotel-list">
+            <li class="primary">Barchetta Excelsior</li>
+            <li class="primary">Asnigo</li>
+            <li class="primary">Como (hotel)</li>
+            <li class="alt">Castello di Casiglio</li>
+            <li class="alt">Hilton Lake Como</li>
+            <li class="alt">Sheraton Lake Como</li>
+            <li class="alt">Palace Hotel Lake Como</li>
+            <li class="alt">Metropole Suisse</li>
+            <li class="alt">Grand Hotel Menaggio</li>
+            <li class="alt">Belvedere (Menaggio)</li>
+            <li class="alt">Griso Collection</li>
+            <li class="alt">Villa Flori</li>
+            <li class="alt">Hotel Villa Cipressi</li>
+            <li class="alt">Royal Victoria</li>
+          </ul>
+        </div>
+
+        <div class="hotel-col">
+          <div class="col-title">Lake Garda · 2 nts (7 nts only)</div>
+          <ul class="hotel-list">
+            <li class="primary garda-south">Acquaviva del Garda <span style="font-size:0.65rem;color:var(--orange)">· Desenzano</span></li>
+            <li class="primary garda-south">The Ziba Hotel & Spa <span style="font-size:0.65rem;color:var(--orange)">· Peschiera</span></li>
+            <li class="primary garda-south">Donna Silvia <span style="font-size:0.65rem;color:var(--orange)">· Manerba/Desenzano area</span></li>
+
+            <li class="sub-heading">Sirmione</li>
+            <li class="alt garda-south">Hotel Ocelle Thermae & Spa</li>
+            <li class="alt garda-south">Alevic Hotel Sirmione</li>
+            <li class="alt garda-south">Hotel Continental Wellness & Spa</li>
+            <li class="alt garda-south">Hotel Sirmione Terme</li>
+
+            <li class="sub-heading">Desenzano / Peschiera</li>
+            <li class="alt garda-south">Hotel Europa Skypool & Panorama</li>
+            <li class="alt garda-south">Kristal Palace</li>
+            <li class="alt garda-south">Le Ali del Frassino</li>
+
+            <li class="sub-heading">Other lake shore</li>
+            <li class="alt">Grand Hotel Riva</li>
+            <li class="alt">Du Lac et Du Parc</li>
+            <li class="alt">Grand Hotel Liberty</li>
+            <li class="alt">Savoy Palace</li>
+            <li class="alt">Monastero Resort & Spa</li>
+            <li class="alt">Splendid Sole</li>
+            <li class="alt">Garda Bellevue</li>
+            <li class="alt">Villa Arcadio Hotel & Resort</li>
+          </ul>
+        </div>
+
+      </div><!-- /hotel-grid -->
+
+      <div class="section-label">Experiences included</div>
+      <div class="exp-row">
+        <span class="exp-tag exp-blue">Navigazione Laghi — Maggiore boat (all variants)</span>
+        <span class="exp-tag exp-blue">Navigazione Laghi — Como cruise (7 nts only)</span>
+        <span class="exp-tag exp-orange">Wine tasting — BHI B2B manual (all variants)</span>
+        <span class="exp-tag exp-blue">Sirm boat — Garda (select packages)</span>
+      </div>
+
+      <hr class="divider">
+      <div class="section-label">Step-by-step procedure</div>
+      <p class="step-note" style="margin-bottom:0.75rem;">Identical to 4★ — same OTAs, same steps, same pivot entry logic. Differences: higher netto rates, upper-tier hotel selection only.</p>
+      <ol class="steps">
+        <li><span class="step-n">01</span><div class="step-body">Receive VP confirmation. Confirm it is the 4S variant (product name contains "4S" or "Superior"). Note pax, travel dates, and duration (5 or 7 nts).</div></li>
+        <li><span class="step-n">02</span><div class="step-body">Check availability at 4S-tier primary hotels. Pallanza (Maggiore), Barchetta or Asnigo (Como), Acquaviva or Ziba in the Desenzano/Peschiera area (Garda).<div class="step-note">Do not fall back to 4★-only hotels (e.g. Axolute Comfort, BW Leonardo da Vinci) — these are outside the 4S tier.</div></div></li>
+        <li><span class="step-n">03</span><div class="step-body">Reserve via the correct OTA. Log invoice refs and batch totals in pivot DETAILS column.</div></li>
+        <li><span class="step-n">04</span><div class="step-body">Book Navigazione Laghi boat tickets directly (not via the app — Nexi issue still open).</div></li>
+        <li><span class="step-n">05</span><div class="step-body">Book wine tasting via BHI B2B (manual). Note reference.</div></li>
+        <li><span class="step-n">06</span><div class="step-body">Enter all costs in pivot (tab: 2026-new). Code = client surname.</div></li>
+        <li><span class="step-n">07</span><div class="step-body">Send voucher. Mark <code>voucher_ready = yes</code> in Boat Tickets tab.</div></li>
+      </ol>
+
+    </div><!-- /fours sub-panel -->
+
+    </div><!-- /2026 sub-panel -->
+
 
   </div><!-- /panel-lakes -->
 
@@ -1262,10 +1272,19 @@ function showBF(id) {
 }
 
 function showSub(panel, sub) {
-  const prefix = panel + '-sub-';
-  document.querySelectorAll('[id^="' + prefix + '"]').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('#panel-' + panel + ' .sub-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById(prefix + sub).classList.add('active');
+  // only toggle direct children of the panel (not nested sub-panels)
+  const panelEl = document.getElementById('panel-' + panel);
+  panelEl.querySelectorAll(':scope > .sub-panel, :scope > .sub-nav ~ .sub-panel').forEach(p => p.classList.remove('active'));
+  // reset only the top-level sub-nav buttons (direct child of panel)
+  panelEl.querySelectorAll(':scope > .sub-nav .sub-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(panel + '-sub-' + sub).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+function showSub2026(sub) {
+  document.querySelectorAll('[id^="l2026-"]').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('#nav-2026 .sub-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('l2026-' + sub).classList.add('active');
   event.currentTarget.classList.add('active');
 }
 </script>
