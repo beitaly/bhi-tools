@@ -348,6 +348,21 @@ const VP2026 = {
     '5nts': { Jun: 590, Jul: 630, Aug: 670, Sep: 580, Oct: 500 },
     '7nts': { Jun: 830, Jul: 885, Aug: 940, Sep: 820, Oct: 700 },
   },
+
+  // Italissimo Italian Lakes 4★ — same hotel pool as laghi 4★, different durations (5nts/7nts only)
+  // Prices sourced from "Italian Lakes - 4* - 5 notti" and "Italian Lakes - 4* - 7 notti" tabs
+  // of Laghi_-_2026 Google Sheet (Totale finale VP row), Mar–Oct 2026
+  italissimo_4star: {
+    '5nts': { Mar: 550, Apr: 650, May: 680, Jun: 700, Jul: 750, Aug: 750, Sep: 750, Oct: 680 },
+    '7nts': { Mar: 660, Apr: 790, May: 870, Jun: 870, Jul: 880, Aug: 880, Sep: 860, Oct: 840 },
+  },
+
+  // Italissimo Italian Lakes 3★ — scraped from portal, VP prices from same sheet
+  // "Italian Lakes - 3* - 5 notti" and "Italian Lakes - 3* - 7 notti" tabs (Totale finale VP row)
+  italissimo_3star: {
+    '5nts': { Mar: 430, Apr: 450, May: 460, Jun: 490, Jul: 490, Aug: 490, Sep: 490, Oct: 470 },
+    '7nts': { Mar: 470, Apr: 560, May: 570, Jun: 570, Jul: 570, Aug: 580, Sep: 590, Oct: 570 },
+  },
 };
 
 // ─── Package configs ──────────────────────────────────────────────────────────
@@ -402,6 +417,28 @@ const LAGHI_VARIANTS = {
         expTotal: 33 + 55 + 50 + 35,  // + extra wine tasting €35 = €173
         tabName:  null,   // derived from 9nts per-night rates
         label:    '12 nts (4 Mgre + 4 Como + 4 Garda)',
+      },
+    },
+  },
+};
+
+  // Italissimo Italian Lakes — 5nts and 7nts, no experiences, car rental only
+  // Night splits: 5nts = 3 Maggiore + 2 Como; 7nts = 3 Maggiore + 2 Como + 2 Garda
+  // expTotal = Drivalia netto car rental per person (avg across Mar-Oct season)
+  'v_italissimo': {
+    label: 'Italissimo Italian Lakes',
+    packages: {
+      '5nts': {
+        nights:   { maggiore: 3, como: 2, garda: 0 },
+        expTotal: 95,    // car rental netto ~€94.875/pp (Mar/Apr/May/Oct), no experiences
+        tabName:  '5 nts',
+        label:    '5 nts (3 Mgre + 2 Como)',
+      },
+      '7nts': {
+        nights:   { maggiore: 3, como: 2, garda: 2 },
+        expTotal: 100,   // car rental netto ~€100.8/pp (Jun-Sep), no experiences
+        tabName:  '7 nts',
+        label:    '7 nts (3 Mgre + 2 Como + 2 Garda)',
       },
     },
   },
@@ -1340,6 +1377,187 @@ async function buildPugliaProposal(driveFileIds, proposalFolderId, runDate, sale
  * @param {string}   runDate               — YYYY-MM-DD
  * @param {string}   [saleName]            — Optional VP flash sale name for file labelling
  */
+// ─── ITALISSIMO ITALIAN LAKES 4★ builder ──────────────────────────────────────
+// Reuses the laghi 4★ hotel pool (SS_4STAR_ID sheet) but only the Italissimo
+// variant (5nts and 7nts, no experiences, car rental only).
+
+async function buildItalissimo4Proposal(proposalFolderId, runDate, saleName) {
+  console.log('\n📦  Building Italissimo Italian Lakes 4★ VP package proposal…');
+  const salePrefix = saleName ? `${saleName} — ` : '';
+
+  const sheets = getSheetsClient();
+  const files  = [];
+
+  // Only 4★ tier (not 4★S) for Italissimo
+  const tierConfigs = [
+    ...(SS_4STAR_ID ? [{ tier: '4★', tierKey: '4star', ssId: SS_4STAR_ID }] : []),
+  ];
+
+  if (tierConfigs.length === 0) {
+    console.log('  ⚠  SS_4STAR_LAKES_ID not set — cannot build Italissimo 4★ proposal.');
+    return [];
+  }
+
+  // Read source data for 4★ tier
+  console.log('  → Reading source sheets for 4★ tier…');
+  const tierData = {};
+  await Promise.all(tierConfigs.map(async ({ tier, tierKey, ssId }) => {
+    const [data5, data7, data9, vpContract, prorata] = await Promise.all([
+      readLakeMediaRates(sheets, ssId, '5 nts'),
+      readLakeMediaRates(sheets, ssId, '7 nts'),
+      readLakeMediaRates(sheets, ssId, '9 nts'),
+      readVpContractPrices(sheets, ssId),
+      readProrata(sheets, ssId),
+    ]);
+    const perNight = { maggiore: {}, como: {}, garda: {} };
+    for (const month of ACTIVE_MONTHS) {
+      perNight.maggiore[month] = data5?.rates?.maggiore?.[month] || data7?.rates?.maggiore?.[month] || data9?.rates?.maggiore?.[month] || null;
+      perNight.como[month]     = data5?.rates?.como?.[month]     || data7?.rates?.como?.[month]     || data9?.rates?.como?.[month]     || null;
+      perNight.garda[month]    = data7?.rates?.garda?.[month]    || data9?.rates?.garda?.[month]    || null;
+    }
+    tierData[tierKey] = { tier, ssId, perNight, vpContract, prorata };
+  }));
+
+  const variantDef = LAGHI_VARIANTS['v_italissimo'];
+
+  // Build one file for the Italissimo variant
+  const tabNames  = tierConfigs.map(tc => tc.tier);
+  const fileTitle = `${salePrefix}VP 2027 — Italissimo Italian Lakes 4★ — ${variantDef.label} — ${runDate}`;
+  console.log(`  → Creating file "${fileTitle}"…`);
+  const { ssId: outSsId, webViewLink, tabIds } = await createSpreadsheetWithTabs(fileTitle, proposalFolderId, tabNames);
+
+  for (const { tier, tierKey } of tierConfigs) {
+    const { perNight, vpContract, prorata } = tierData[tierKey];
+
+    // Compute pkgDefs/monthData using Italissimo 4★ VP2026 prices
+    const vp2026tier = VP2026.italissimo_4star;
+    const pkgDefs   = {};
+    const monthData = {};
+
+    for (const [pkgKey, pkg] of Object.entries(variantDef.packages)) {
+      pkgDefs[pkgKey]   = { label: pkg.label, expTotal: pkg.expTotal };
+      monthData[pkgKey] = {};
+
+      for (const month of ACTIVE_MONTHS) {
+        const { nights, expTotal } = pkg;
+        let minAccNetto     = 0;
+        let blendedAccNetto = 0;
+        let hasRates        = true;
+
+        for (const lake of ['maggiore', 'como', 'garda']) {
+          const n = nights[lake];
+          if (!n) continue;
+          const lakeData = perNight[lake]?.[month];
+          if (!lakeData?.min || !lakeData?.avg) { hasRates = false; break; }
+          minAccNetto     += lakeData.min * n;
+          blendedAccNetto += ((lakeData.avg + lakeData.min) / 2) * n;
+        }
+
+        const minSell     = hasRates ? sellPrice(minAccNetto, expTotal)     : null;
+        const blendedSell = hasRates ? sellPrice(blendedAccNetto, expTotal) : null;
+        const vp27        = vpContract[pkgKey]?.[month] ?? blendedSell ?? null;
+        const vp26        = vp2026tier[pkgKey]?.[month] ?? null;
+
+        monthData[pkgKey][month] = { min: minSell, blended: blendedSell, vp27, vp26 };
+      }
+    }
+
+    const usedMonths = ACTIVE_MONTHS.filter(m =>
+      Object.values(monthData).some(md => md[m])
+    );
+
+    console.log(`    Writing tab "${tier}"…`);
+    await writeProposalTab({
+      ssId:         outSsId,
+      sheetId:      tabIds[tier] ?? 0,
+      tabName:      tier,
+      pkgDefs,
+      monthData,
+      title:        fileTitle,
+      runDate,
+      tier,
+      variantLabel: variantDef.label,
+      usedMonths,
+    });
+  }
+
+  console.log(`  ✓ ${webViewLink}`);
+  files.push({ id: outSsId, webViewLink });
+  return files;
+}
+
+// ─── ITALISSIMO ITALIAN LAKES 3★ builder ──────────────────────────────────────
+// Uses scraped XLS files from Drive (3★ hotels only), car rental, no experiences.
+// Night splits identical to 4★ Italissimo: 5nts = 3 Mgre + 2 Como; 7nts = 3 Mgre + 2 Como + 2 Garda.
+
+async function buildItalissimo3Proposal(driveSpreadsheetIds, proposalFolderId, runDate, saleName) {
+  console.log('\n📦  Building Italissimo Italian Lakes 3★ VP package proposal…');
+  const salePrefix = saleName ? `${saleName} — ` : '';
+
+  const italMonths = ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'];
+
+  // The scraped 3★ XLS has per-lake tabs; night splits are applied manually.
+  // Tab indices in scraped XLS: 9=7nts (across all lakes), tabbed by city.
+  // For 3★ Italissimo, the scraper creates one XLS per lake (Maggiore / Como / Garda).
+  // We read the MEDIA row from the per-lake XLS files using the same parseXlsTab logic.
+  // The 5nts tab = tab index 8 (5 nts), 7nts = tab index 9 (7 nts).
+  console.log('  → Reading scraped 3★ XLS files from Drive…');
+  const [perNight5, perNight7] = await Promise.all([
+    driveSpreadsheetIds.length > 0 ? readXlsMediaRates(driveSpreadsheetIds, 8) : {},
+    driveSpreadsheetIds.length > 0 ? readXlsMediaRates(driveSpreadsheetIds, 9) : {},
+  ]);
+
+  const variantDef = LAGHI_VARIANTS['v_italissimo'];
+  const vp2026     = VP2026.italissimo_3star;
+  const pkgDefs    = {};
+  const monthData  = {};
+
+  for (const [pkgKey, pkg] of Object.entries(variantDef.packages)) {
+    pkgDefs[pkgKey]   = { label: pkg.label, expTotal: pkg.expTotal };
+    monthData[pkgKey] = {};
+
+    // For the 3★ XLS the rates are overall per-night (not per-lake), so we
+    // scale by total nights for the duration.
+    const nights      = pkgKey === '5nts' ? 5 : 7;
+    const ratesTable  = pkgKey === '5nts' ? perNight5 : perNight7;
+
+    for (const month of italMonths) {
+      const r    = ratesTable[month];
+      const vp26 = vp2026[pkgKey]?.[month] ?? null;
+
+      let minSell = null;
+      let blended = null;
+      let vp27    = null;
+
+      if (r?.avg != null) {
+        const avgNetto = r.avg * nights;
+        const minNetto = (r.min ?? r.avg) * nights;
+        minSell = sellPrice(minNetto, pkg.expTotal);
+        blended = sellPrice((avgNetto + minNetto) / 2, pkg.expTotal);
+        vp27    = blended;
+      }
+
+      monthData[pkgKey][month] = { min: minSell, blended, vp27, vp26 };
+    }
+  }
+
+  const fileTitle = `${salePrefix}VP 2027 — Italissimo Italian Lakes 3★ — Package Proposal — ${runDate}`;
+  return buildProposalSheet({
+    title:        fileTitle,
+    pkgDefs,
+    monthData,
+    folderId:     proposalFolderId,
+    runDate,
+    tier:         '3★',
+    variantLabel: 'Italissimo Italian Lakes',
+    notes:        'MIN = min netto pp × (1 + 6%×1.23)  |  ' +
+                  'Blended = (AVG+MIN)/2 pp × (1 + 6%×1.23)  |  ' +
+                  'VP 2027 = Blended sell (no contract yet)  |  ' +
+                  'VP 2026 from Laghi_-_2026 Google Sheet (Totale finale VP)  |  ' +
+                  'Car rental (Drivalia) included; no experiences  |  VAT on BHI margin only',
+  });
+}
+
 async function buildPackageProposal(destination, driveSpreadsheetIds, proposalFolderId, runDate, saleName) {
   const ids = Array.isArray(driveSpreadsheetIds) ? driveSpreadsheetIds : (driveSpreadsheetIds ? [driveSpreadsheetIds] : []);
 
@@ -1361,6 +1579,12 @@ async function buildPackageProposal(destination, driveSpreadsheetIds, proposalFo
 
     case 'puglia_5s':
       return buildPugliaProposal(ids, proposalFolderId, runDate, saleName, '5s');
+
+    case 'italissimo_italian_lakes_4':
+      return buildItalissimo4Proposal(proposalFolderId, runDate, saleName);
+
+    case 'italissimo_italian_lakes_3':
+      return buildItalissimo3Proposal(ids, proposalFolderId, runDate, saleName);
 
     default:
       console.log(`  ℹ  Package proposal not implemented for '${destination}' — skipping.`);

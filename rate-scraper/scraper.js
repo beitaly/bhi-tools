@@ -43,6 +43,9 @@ const VP_FOLDERS = {
   liguria:  process.env.VP_2027_FOLDER_LIGURIA  || '1BRuvBcK_uvDtl-gRPL4pAn7h7gKJYAqS',
   puglia:    process.env.VP_2027_FOLDER_PUGLIA    || '1j9DattVahukeWPNvUB1C3DyGpHdG591j',
   puglia_5s: process.env.VP_2027_FOLDER_PUGLIA_5S || '1tcF_wXrUP8MaKU_4efFlD4x6QinUsqf2',
+  // Italissimo Italian Lakes — separate proposal folder (reuses laghi 4★ hotel pool for 4★)
+  italissimo_italian_lakes_4: process.env.VP_2027_FOLDER_ITALISSIMO_4 || process.env.VP_2027_FOLDER_LAGHI || '1KQNpmHcVW0nTbcztgUophIM100PvlLL1',
+  italissimo_italian_lakes_3: process.env.VP_2027_FOLDER_ITALISSIMO_3 || process.env.VP_2027_FOLDER_LAGHI || '1KQNpmHcVW0nTbcztgUophIM100PvlLL1',
 };
 
 // Source spreadsheet IDs used by the proposal builder (populated after each scrape)
@@ -228,6 +231,17 @@ const PROPOSAL_SS_IDS = {
     '1Qium_y_g8JOaJlwtdQr8i7aihodStf9a',  // Matera (5★) 2026-11-24
     '187M01mAj-1D5HSqw8AprcUgk3WMZsZxJ',  // Central Puglia – Polignano/Fasano/Ostuni (5★) 2026-11-24
     '1VamFpkU5m6kQM_FvY4O9c9ZMc3tZ9nVK',  // Lecce-Gallipoli (5★) 2026-11-24
+  ],
+  // Italissimo 4★ — reuses laghi 4★ hotel pool (SS_4STAR_LAKES_ID env var); these IDs are ignored
+  // by the builder but must be non-empty to pass the guard. Add laghi sheets as passthrough.
+  italissimo_italian_lakes_4: [
+    '1QT9lNez2q8gDBN_XbLw4X666lGhvE_W0z0a1DKoaF0s',  // laghi Como (passthrough — 4★ builder reads SS_4STAR_LAKES_ID directly)
+    '1kmfhfwYbYPrIz4g74W4LGrwvd3m3ouCJcB-UUvxrqbU',  // laghi Maggiore (passthrough)
+    '1DtFDRZUNPFYcOnfDh3CEzXKVU5tk2cpUy2A8AAVdOBA',  // laghi Garda (passthrough)
+  ],
+  // Italissimo 3★ — populate with scraped XLS IDs from Drive after first scrape
+  italissimo_italian_lakes_3: [
+    // TODO: add scraped XLS Drive file IDs here after first italissimo_italian_lakes_3 scrape
   ],
 };
 
