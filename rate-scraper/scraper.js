@@ -27,7 +27,7 @@ const DOWNLOAD_DIR = path.join(__dirname, 'downloads');
 // or run `node setup-drive.js` to create them automatically.
 const DRIVE_FOLDERS = {
   laghi:                process.env.DRIVE_FOLDER_LAGHI                || '',
-  laghi_italissimo_3s:  process.env.DRIVE_FOLDER_LAGHI_ITALISSIMO_3S  || '',
+  italissimo_italian_lakes_3: process.env.DRIVE_FOLDER_LAGHI_ITALISSIMO_3S || '',
   toscana:              process.env.DRIVE_FOLDER_TOSCANA              || '',
   sardegna:             process.env.DRIVE_FOLDER_SARDEGNA             || '',
   liguria:              process.env.DRIVE_FOLDER_LIGURIA              || '',
@@ -269,19 +269,19 @@ const SEARCH_BATCHES = [
 
   // ── LAGHI — Italissimo 3★ ───────────────────────────────────────────────────
   {
-    destination: 'laghi_italissimo_3s',
+    destination: 'italissimo_italian_lakes_3',
     label: 'Italissimo 3★ — Lake Maggiore',
     cities: ['LAGO MAGGIORE'],
     stars: ['3'],
   },
   {
-    destination: 'laghi_italissimo_3s',
+    destination: 'italissimo_italian_lakes_3',
     label: 'Italissimo 3★ — Como / Lake Como / Lecco',
     cities: ['COMO', 'LAGO DI COMO', 'LECCO'],
     stars: ['3'],
   },
   {
-    destination: 'laghi_italissimo_3s',
+    destination: 'italissimo_italian_lakes_3',
     label: 'Italissimo 3★ — Lake Garda',
     cities: ['LAGO DI GARDA'],
     stars: ['3'],
