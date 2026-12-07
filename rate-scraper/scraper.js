@@ -239,9 +239,11 @@ const PROPOSAL_SS_IDS = {
     '1kmfhfwYbYPrIz4g74W4LGrwvd3m3ouCJcB-UUvxrqbU',  // laghi Maggiore (passthrough)
     '1DtFDRZUNPFYcOnfDh3CEzXKVU5tk2cpUy2A8AAVdOBA',  // laghi Garda (passthrough)
   ],
-  // Italissimo 3★ — populate with scraped XLS IDs from Drive after first scrape
+  // Italissimo 3★ — scraped XLS files from Drive (most recent scrape: 2026-11-30)
   italissimo_italian_lakes_3: [
-    // TODO: add scraped XLS Drive file IDs here after first italissimo_italian_lakes_3 scrape
+    '18ZazRJFoh2WKPpmWB5uRJ_4RF07YgRDO',  // Lake Maggiore 2026-11-30
+    '1MYl-7QQXqg88mk9wzaKoE_XurVnGJTeA',  // Como / Lake Como / Lecco 2026-11-30
+    '1CEhTuouKAFxQEdkzRsMeqWTXPOKWLu9m',  // Lake Garda 2026-11-30
   ],
 };
 
