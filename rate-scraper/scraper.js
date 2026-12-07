@@ -544,8 +544,13 @@ async function runBatch(page, batch, downloadDir) {
     }
     console.log('    ✓ Set treatment: breakfast');
   } catch (e) { console.warn('    ⚠ Could not set treatment:', e.message); }
-  // stars[] — use batch.stars if specified, otherwise default to ['4']
+  // stars[] — uncheck all first, then check only the desired values
+  // (portal may pre-select multiple stars by default)
   const starValues = Array.isArray(batch.stars) ? batch.stars : ['4'];
+  const allStarBoxes = await page.locator('input[name="stars[]"]').all();
+  for (const box of allStarBoxes) {
+    await box.uncheck().catch(() => {});
+  }
   for (const sv of starValues) {
     await page.check(`input[name="stars[]"][value="${sv}"]`).catch(e => console.warn(`    ⚠ Could not set stars=${sv}:`, e.message));
   }
