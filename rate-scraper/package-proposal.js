@@ -420,7 +420,6 @@ const LAGHI_VARIANTS = {
       },
     },
   },
-};
 
   // Italissimo Italian Lakes — 5nts and 7nts, no experiences, car rental only
   // Night splits: 5nts = 3 Maggiore + 2 Como; 7nts = 3 Maggiore + 2 Como + 2 Garda
