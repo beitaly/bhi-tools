@@ -241,7 +241,7 @@ const PROPOSAL_SS_IDS = {
   ],
   // Italissimo 3★ — scraped XLS files from Drive (most recent scrape: 2026-11-30)
   italissimo_italian_lakes_3: [
-    '18ZazRJFoh2WKPpmWB5uRJ_4RF07YgRDO',  // Lake Maggiore 2026-11-30
+    '18zn7HMLxFWFUjqwV39-DCKxuhGJAJ0xa',  // Lake Maggiore 2026-12-07
     '1MYl-7QQXqg88mk9wzaKoE_XurVnGJTeA',  // Como / Lake Como / Lecco 2026-11-30
     '1CEhTuouKAFxQEdkzRsMeqWTXPOKWLu9m',  // Lake Garda 2026-11-30
   ],
