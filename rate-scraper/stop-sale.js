@@ -131,6 +131,42 @@ const PACKAGE_DEFS = {
     },
   ],
 
+  italissimo_italian_lakes_3: [
+    {
+      label: 'Italissimo 5nts (3 Mgre + 2 Como)',
+      groups: [
+        { zone: 'Maggiore', patterns: ['MAGGIORE'], minHotels: 3 },
+        { zone: 'Como',     patterns: ['COMO','LECCO'], minHotels: 2 },
+      ],
+    },
+    {
+      label: 'Italissimo 7nts (3 Mgre + 2 Como + 2 Garda)',
+      groups: [
+        { zone: 'Maggiore', patterns: ['MAGGIORE'], minHotels: 3 },
+        { zone: 'Como',     patterns: ['COMO','LECCO'], minHotels: 2 },
+        { zone: 'Garda',    patterns: ['GARDA'], minHotels: 2 },
+      ],
+    },
+  ],
+
+  italissimo_italian_lakes_4: [
+    {
+      label: 'Italissimo 4★ 5nts (3 Mgre + 2 Como)',
+      groups: [
+        { zone: 'Maggiore', patterns: ['MAGGIORE'], minHotels: 3 },
+        { zone: 'Como',     patterns: ['COMO','LECCO'], minHotels: 2 },
+      ],
+    },
+    {
+      label: 'Italissimo 4★ 7nts (3 Mgre + 2 Como + 2 Garda)',
+      groups: [
+        { zone: 'Maggiore', patterns: ['MAGGIORE'], minHotels: 3 },
+        { zone: 'Como',     patterns: ['COMO','LECCO'], minHotels: 2 },
+        { zone: 'Garda',    patterns: ['GARDA'], minHotels: 2 },
+      ],
+    },
+  ],
+
   toscana: [
     {
       label: '5nts',
