@@ -188,7 +188,7 @@ async function parseXlsTab(xlsBuffer, tabIndex) {
       const hotelAvg = {};
       for (const [colNum, month] of Object.entries(colToMonth)) {
         const n = cellNum(row.getCell(Number(colNum)));
-        if (n !== null) hotelAvg[month] = n;
+        if (n !== null && n >= 10) hotelAvg[month] = n;   // ignore junk/placeholder values (<€10 per night)
       }
       if (Object.keys(hotelAvg).length > 0) sectionHotelAvgs.push(hotelAvg);
       continue;
@@ -205,8 +205,13 @@ async function parseXlsTab(xlsBuffer, tabIndex) {
       const minByMonth = {};
       for (const month of Object.values(MONTH_MAP)) {
         const vals = sectionHotelAvgs.map(h => h[month]).filter(v => v != null);
-        if (vals.length > 0) minByMonth[month] = Math.min(...vals);
+        if (vals.length > 0) {
+          minByMonth[month] = Math.min(...vals);
+          // Average from the same hotel rows so MIN <= AVG always holds
+          avgByMonth[month] = vals.reduce((a, b) => a + b, 0) / vals.length;
+        }
       }
+      console.log(`  [parse] section ${mediaSets.length + 1}: ${sectionHotelAvgs.length} hotel AVG rows`);
 
       mediaSets.push({ avg: avgByMonth, min: minByMonth });
       sectionHotelAvgs = [];  // reset for next section
