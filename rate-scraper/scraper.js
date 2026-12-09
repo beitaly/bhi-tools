@@ -454,6 +454,58 @@ async function uploadToDrive(filePath, fileName, folderId) {
   return res.data;
 }
 
+// ─── Client folders (Proposals / <Client> / <Destination>) ────────────────────
+// Rate files for a run land in Proposals/<Client>/<Destination>/, and proposals +
+// stop sale reports land in Proposals/<Client>/. Set PROPOSALS_ROOT_FOLDER to override.
+const PROPOSALS_ROOT_FOLDER = process.env.PROPOSALS_ROOT_FOLDER || '1SytzvMMFjhToxZb8HBt9tAEmmIA7pm-N';
+
+function sanitizeFolderName(name) {
+  return String(name || '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+}
+
+async function ensureFolder(drive, name, parentId) {
+  const safe = sanitizeFolderName(name);
+  const esc = safe.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  const found = await drive.files.list({
+    q: `'${parentId}' in parents and name='${esc}' and mimeType='application/vnd.google-apps.folder' and trashed=false`,
+    fields: 'files(id, name)',
+    supportsAllDrives: true,
+    includeItemsFromAllDrives: true,
+  });
+  if (found.data.files && found.data.files.length) return found.data.files[0].id;
+  const created = await drive.files.create({
+    supportsAllDrives: true,
+    requestBody: { name: safe, mimeType: 'application/vnd.google-apps.folder', parents: [parentId] },
+    fields: 'id',
+  });
+  return created.data.id;
+}
+
+/** Returns { clientFolderId, rateFolderId } or throws with a clear message. */
+async function resolveClientFolders(client, destination) {
+  const drive = getDriveClient();
+  try {
+    const clientFolderId = await ensureFolder(drive, client, PROPOSALS_ROOT_FOLDER);
+    const rateFolderId = await ensureFolder(drive, destination, clientFolderId);
+    return { clientFolderId, rateFolderId };
+  } catch (err) {
+    throw new Error(`Cannot use Proposals folder (${PROPOSALS_ROOT_FOLDER}) — is it shared with the service account as Editor? ${err.message}`);
+  }
+}
+
+/** Build search batches for a destination defined in the ops portal (max 3 cities per search). */
+function buildCustomBatches(destination, label, cities, stars) {
+  const batches = [];
+  for (let i = 0; i < cities.length; i += 3) {
+    const chunk = cities.slice(i, i + 3);
+    const b = { destination, label: `${label || destination} — ${chunk.join(' / ')}`, cities: chunk };
+    if (stars && stars.length) b.stars = stars;
+    batches.push(b);
+  }
+  return batches;
+}
+
+
 // ─── Scraper core ─────────────────────────────────────────────────────────────
 
 async function login(page) {
@@ -844,7 +896,7 @@ async function runBatch(page, batch, downloadDir) {
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
-async function runScraper(targetDestination = null, startFrom = 0, endAt = null) {
+async function runScraper(targetDestination = null, startFrom = 0, endAt = null, opts = {}) {
   fs.mkdirSync(DOWNLOAD_DIR, { recursive: true });
 
   const browser = await chromium.launch({
@@ -866,6 +918,10 @@ async function runScraper(targetDestination = null, startFrom = 0, endAt = null)
     let batches = targetDestination
       ? SEARCH_BATCHES.filter(b => b.destination === targetDestination)
       : SEARCH_BATCHES;
+    // Destination defined in the ops portal (not hard-coded above): build searches from its cities
+    if (targetDestination && batches.length === 0 && opts.customCities && opts.customCities.length) {
+      batches = buildCustomBatches(targetDestination, opts.customLabel, opts.customCities, opts.customStars);
+    }
 
     // Apply from/to slice for splitting long runs
     const totalBatches = batches.length;
@@ -886,7 +942,7 @@ async function runScraper(targetDestination = null, startFrom = 0, endAt = null)
         const { filePath, fileName } = batchResult;
 
         // Upload to Drive
-        const folderId = DRIVE_FOLDERS[batch.destination];
+        const folderId = opts.rateFolderId || DRIVE_FOLDERS[batch.destination];
         console.log(`  ☁  Uploading to Drive (${batch.destination})…`);
         const driveFile = await uploadToDrive(filePath, fileName, folderId);
         if (driveFile) {
@@ -1306,8 +1362,13 @@ app.get('/proposal/:destination?', async (req, res) => {
   console.log(`\n📊  VP proposal triggered — destination: ${dest}, sale: ${saleName || '(none)'}`);
   res.json({ status: 'started', destination: dest, sale: saleName, ts: new Date().toISOString() });
 
-  const vpFolder = VP_FOLDERS[dest];
+  let vpFolder = VP_FOLDERS[dest];
   const ssIds    = PROPOSAL_SS_IDS[dest];
+  const client = sanitizeFolderName(req.query.client || '');
+  if (client) {
+    try { vpFolder = (await resolveClientFolders(client, dest)).clientFolderId; }
+    catch (err) { console.error(`  ✗ ${err.message}`); return; }
+  }
 
   if (!vpFolder) {
     console.log(`  ⚠  No VP folder configured for ${dest} — set VP_2027_FOLDER_${dest.toUpperCase()} env var`);
@@ -1330,10 +1391,16 @@ app.get('/stopsale/:destination?', async (req, res) => {
   const dest      = req.params.destination || 'laghi';
   const saleName  = req.query.sale || null;
   const runDate   = new Date().toISOString().slice(0, 10);
-  const rateFolder = DRIVE_FOLDERS[dest];
-  const vpFolder   = VP_FOLDERS[dest];
+  let rateFolder = DRIVE_FOLDERS[dest];
+  let vpFolder   = VP_FOLDERS[dest];
+  const client = sanitizeFolderName(req.query.client || '');
   console.log(`\n🛑  Stop sale triggered — destination: ${dest}, sale: ${saleName || '(none)'}`);
   res.json({ status: 'started', destination: dest, sale: saleName, ts: new Date().toISOString() });
+
+  if (client) {
+    try { const f = await resolveClientFolders(client, dest); rateFolder = f.rateFolderId; vpFolder = f.clientFolderId; }
+    catch (err) { console.error(`  ✗ ${err.message}`); return; }
+  }
 
   if (!rateFolder || !vpFolder) {
     console.log(`  ⚠  Drive folder IDs not configured for ${dest}`);
@@ -1358,12 +1425,29 @@ app.get('/run/:destination?', async (req, res) => {
   const endAt     = req.query.to !== undefined ? (parseInt(req.query.to, 10) || null) : null;
   const skipProposal = req.query.proposal === 'false';
 
+  const client = sanitizeFolderName(req.query.client || '');
+  const customCities = (req.query.cities || '').split(',').map(c => c.trim().toUpperCase()).filter(Boolean);
+  const customStars  = (String(req.query.tier || '').match(/\d/) || []).slice(0, 1);
+  const customLabel  = req.query.label || dest;
+
   console.log(`\n🚀  Scrape triggered — destination: ${dest || 'ALL'}, from=${startFrom}, to=${endAt ?? 'end'}, proposal=${!skipProposal}`);
   res.json({ status: 'queued', destination: dest || 'all', from: startFrom, to: endAt, ts: new Date().toISOString() });
 
   // Chain onto the global queue so concurrent /run requests run sequentially
-  scrapeQueue = scrapeQueue.then(() => runScraper(dest, startFrom, endAt))
-    .then(async ({ results, errors }) => {
+  scrapeQueue = scrapeQueue.then(async () => {
+      // With a client name, files go to Proposals/<Client>/<Destination>/ and outputs to Proposals/<Client>/
+      let folders = null;
+      if (client && dest) {
+        try { folders = await resolveClientFolders(client, dest); console.log(`  📁  Client folder: ${client} → ${folders.clientFolderId}`); }
+        catch (err) { console.error(`  ✗ ${err.message}`); throw err; }
+      }
+      const out = await runScraper(dest, startFrom, endAt, {
+        rateFolderId: folders && folders.rateFolderId,
+        customCities, customStars, customLabel,
+      });
+      return { ...out, folders };
+    })
+    .then(async ({ results, errors, folders }) => {
       console.log(`\n✅  Scrape complete. ${results.length} succeeded, ${errors.length} failed.`);
       if (errors.length) console.error('Errors:', errors);
 
@@ -1377,8 +1461,8 @@ app.get('/run/:destination?', async (req, res) => {
       const destinations = dest ? [dest] : ['laghi','toscana','sardegna','liguria','puglia','puglia_5s'];
 
       for (const d of destinations) {
-        const vpFolder   = VP_FOLDERS[d];
-        const rateFolder = DRIVE_FOLDERS[d];
+        const vpFolder   = (folders && folders.clientFolderId) || VP_FOLDERS[d];
+        const rateFolder = (folders && folders.rateFolderId) || DRIVE_FOLDERS[d];
 
         // 1. Build VP package proposal (uses Google Sheets as source for Laghi;
         //    XLS Drive files as source for other destinations when IDs are available)
