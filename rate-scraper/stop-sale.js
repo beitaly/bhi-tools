@@ -400,8 +400,20 @@ function packageStatus(rateMap, pkgDef, month) {
 }
 
 // ─── Build XLSX report ────────────────────────────────────────────────────────
-async function buildStopSaleXLSX(destination, rateMap, outPath) {
-  const pkgDefs = PACKAGE_DEFS[destination];
+/** Fallback for destinations without hand-written package rules: one package per stay length. */
+function genericPackageDefs(rateMap, opts = {}) {
+  const label = opts.label || 'Destination';
+  const nights = (opts.nights && opts.nights.length) ? opts.nights : [5, 7];
+  const minHotels = Math.min(2, Math.max(1, Object.keys(rateMap).length));
+  return nights.map(n => ({
+    label: `${label} ${n}nts`,
+    groups: [{ zone: label, patterns: [''], minHotels }],   // '' matches every hotel in the rate files
+  }));
+}
+
+async function buildStopSaleXLSX(destination, rateMap, outPath, opts = {}) {
+  let pkgDefs = PACKAGE_DEFS[destination];
+  if (!pkgDefs || pkgDefs.length === 0) pkgDefs = genericPackageDefs(rateMap, opts);
   if (!pkgDefs || pkgDefs.length === 0) {
     console.warn(`  ⚠  No package definitions for ${destination}`);
     return;
@@ -507,7 +519,7 @@ async function uploadToDrive(drive, filePath, fileName, folderId) {
  * @param {string} [saleName]      — Optional VP flash sale name for file labelling
  * @returns {Promise<{webViewLink:string, name:string}>}
  */
-async function buildStopSaleReport(destination, rateFolderId, outputFolderId, runDate, saleName) {
+async function buildStopSaleReport(destination, rateFolderId, outputFolderId, runDate, saleName, opts = {}) {
   console.log(`\n🛑  Stop sale report — ${destination} (${runDate})`);
 
   const drive = getDriveClient();
@@ -541,9 +553,10 @@ async function buildStopSaleReport(destination, rateFolderId, outputFolderId, ru
 
     // 4. Build XLSX
     const prefix = saleName ? `${saleName} — ` : '';
-    const fileName = `${prefix}Stop Sale — ${destination.charAt(0).toUpperCase() + destination.slice(1)} — ${runDate}.xlsx`;
+    const nameForFile = opts.label || (destination.charAt(0).toUpperCase() + destination.slice(1));
+    const fileName = `${prefix}Stop Sale — ${nameForFile} — ${runDate}.xlsx`;
     const outPath = path.join(tmpDir, fileName);
-    await buildStopSaleXLSX(destination, mergedMap, outPath);
+    await buildStopSaleXLSX(destination, mergedMap, outPath, opts);
 
     // 5. Upload to Drive
     const uploaded = await uploadToDrive(drive, outPath, fileName, outputFolderId);

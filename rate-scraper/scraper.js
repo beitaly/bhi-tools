@@ -454,6 +454,15 @@ async function uploadToDrive(filePath, fileName, folderId) {
   return res.data;
 }
 
+/** Destination details sent by the ops portal for destinations defined there. */
+function parseDestMeta(q, dest) {
+  const customCities = (q.cities || '').split(',').map(c => c.trim().toUpperCase()).filter(Boolean);
+  const nights = (q.nights || '').split(',').map(n => parseInt(n, 10)).filter(n => n > 0);
+  const expCost = parseFloat(q.exp);
+  const isCustom = customCities.length > 0 && !SEARCH_BATCHES.some(b => b.destination === dest);
+  return { customCities, nights, expCost: Number.isFinite(expCost) ? expCost : 0, label: q.label || dest, tier: q.tier || '', isCustom };
+}
+
 // ─── Client folders (Proposals / <Client> / <Destination>) ────────────────────
 // Rate files for a run land in Proposals/<Client>/<Destination>/, and proposals +
 // stop sale reports land in Proposals/<Client>/. Set PROPOSALS_ROOT_FOLDER to override.
@@ -947,7 +956,7 @@ async function runScraper(targetDestination = null, startFrom = 0, endAt = null,
         const driveFile = await uploadToDrive(filePath, fileName, folderId);
         if (driveFile) {
           console.log(`  ✓ Drive: ${driveFile.webViewLink}`);
-          results.push({ batch: batch.label, file: fileName, drive: driveFile.webViewLink });
+          results.push({ batch: batch.label, file: fileName, drive: driveFile.webViewLink, driveId: driveFile.id });
         } else {
           results.push({ batch: batch.label, file: fileName, drive: null });
         }
@@ -1354,46 +1363,52 @@ app.get('/files/:filename', (req, res) => {
   res.download(filePath);
 });
 
-// GET /proposal/:dest?sale=VP+Flash+Jan+2027  → build VP proposal only (no scrape, no stop sale)
+// GET /proposal/:dest?sale=...&client=...  → build VP proposal only (no scrape, no stop sale)
 app.get('/proposal/:destination?', async (req, res) => {
   const dest     = req.params.destination || 'laghi';
   const saleName = req.query.sale || null;
   const runDate  = new Date().toISOString().slice(0, 10);
+  const meta     = parseDestMeta(req.query, dest);
+  const client   = sanitizeFolderName(req.query.client || '');
   console.log(`\n📊  VP proposal triggered — destination: ${dest}, sale: ${saleName || '(none)'}`);
   res.json({ status: 'started', destination: dest, sale: saleName, ts: new Date().toISOString() });
 
   let vpFolder = VP_FOLDERS[dest];
-  const ssIds    = PROPOSAL_SS_IDS[dest];
-  const client = sanitizeFolderName(req.query.client || '');
+  let rateFolderId = null;
   if (client) {
-    try { vpFolder = (await resolveClientFolders(client, dest)).clientFolderId; }
+    try { const f = await resolveClientFolders(client, dest); vpFolder = f.clientFolderId; rateFolderId = f.rateFolderId; }
     catch (err) { console.error(`  ✗ ${err.message}`); return; }
   }
-
   if (!vpFolder) {
     console.log(`  ⚠  No VP folder configured for ${dest} — set VP_2027_FOLDER_${dest.toUpperCase()} env var`);
     return;
   }
-  if (!ssIds || ssIds.length === 0) {
+
+  const ssIds = PROPOSAL_SS_IDS[dest] || [];
+  const genericOpts = (meta.isCustom && rateFolderId)
+    ? { label: meta.label, tier: meta.tier, nights: meta.nights, expCost: meta.expCost, rateFolderId }
+    : null;
+  if (!genericOpts && ssIds.length === 0) {
     console.log(`  ⚠  No source spreadsheet IDs for ${dest} — populate PROPOSAL_SS_IDS.${dest} in scraper.js`);
     return;
   }
 
-  buildPackageProposal(dest, ssIds, vpFolder, runDate, saleName)
+  buildPackageProposal(dest, ssIds, vpFolder, runDate, saleName, genericOpts)
     .then(file => {
       if (file) console.log(`\n📋  VP proposal ready (${dest}): ${file.webViewLink}`);
     })
     .catch(err => console.error(`Package proposal error (${dest}):`, err.message));
 });
 
-// GET /stopsale/:dest?sale=VP+Flash+Jan+2027  → build stop sale report only (no scrape)
+// GET /stopsale/:dest?sale=...&client=...  → build stop sale report only (no scrape)
 app.get('/stopsale/:destination?', async (req, res) => {
   const dest      = req.params.destination || 'laghi';
   const saleName  = req.query.sale || null;
   const runDate   = new Date().toISOString().slice(0, 10);
-  let rateFolder = DRIVE_FOLDERS[dest];
-  let vpFolder   = VP_FOLDERS[dest];
-  const client = sanitizeFolderName(req.query.client || '');
+  const meta      = parseDestMeta(req.query, dest);
+  const client    = sanitizeFolderName(req.query.client || '');
+  let rateFolder  = DRIVE_FOLDERS[dest];
+  let vpFolder    = VP_FOLDERS[dest];
   console.log(`\n🛑  Stop sale triggered — destination: ${dest}, sale: ${saleName || '(none)'}`);
   res.json({ status: 'started', destination: dest, sale: saleName, ts: new Date().toISOString() });
 
@@ -1401,13 +1416,12 @@ app.get('/stopsale/:destination?', async (req, res) => {
     try { const f = await resolveClientFolders(client, dest); rateFolder = f.rateFolderId; vpFolder = f.clientFolderId; }
     catch (err) { console.error(`  ✗ ${err.message}`); return; }
   }
-
   if (!rateFolder || !vpFolder) {
     console.log(`  ⚠  Drive folder IDs not configured for ${dest}`);
     return;
   }
 
-  buildStopSaleReport(dest, rateFolder, vpFolder, runDate, saleName)
+  buildStopSaleReport(dest, rateFolder, vpFolder, runDate, saleName, meta.isCustom ? { label: meta.label, nights: meta.nights } : {})
     .then(file => {
       if (file) console.log(`\n🛑  Stop sale report ready (${dest}): ${file.webViewLink}`);
     })
@@ -1426,9 +1440,10 @@ app.get('/run/:destination?', async (req, res) => {
   const skipProposal = req.query.proposal === 'false';
 
   const client = sanitizeFolderName(req.query.client || '');
-  const customCities = (req.query.cities || '').split(',').map(c => c.trim().toUpperCase()).filter(Boolean);
+  const meta = parseDestMeta(req.query, dest);
+  const customCities = meta.customCities;
   const customStars  = (String(req.query.tier || '').match(/\d/) || []).slice(0, 1);
-  const customLabel  = req.query.label || dest;
+  const customLabel  = meta.label;
 
   console.log(`\n🚀  Scrape triggered — destination: ${dest || 'ALL'}, from=${startFrom}, to=${endAt ?? 'end'}, proposal=${!skipProposal}`);
   res.json({ status: 'queued', destination: dest || 'all', from: startFrom, to: endAt, ts: new Date().toISOString() });
@@ -1466,10 +1481,15 @@ app.get('/run/:destination?', async (req, res) => {
 
         // 1. Build VP package proposal (uses Google Sheets as source for Laghi;
         //    XLS Drive files as source for other destinations when IDs are available)
-        if (vpFolder && PROPOSAL_SS_IDS[d] && PROPOSAL_SS_IDS[d].length > 0) {
+        const genericOpts = (meta.isCustom && d === dest) ? {
+          label: meta.label, tier: meta.tier, nights: meta.nights, expCost: meta.expCost,
+          rateFolderId: folders && folders.rateFolderId,
+          fileIds: (results || []).map(r => r.driveId).filter(Boolean),
+        } : null;
+        if (vpFolder && ((PROPOSAL_SS_IDS[d] && PROPOSAL_SS_IDS[d].length > 0) || genericOpts)) {
           console.log(`\n📊  Building VP 2027 package proposal — ${d}…`);
           try {
-            const proposalFile = await buildPackageProposal(d, PROPOSAL_SS_IDS[d], vpFolder, runDate, saleName);
+            const proposalFile = await buildPackageProposal(d, PROPOSAL_SS_IDS[d] || [], vpFolder, runDate, saleName, genericOpts);
             if (proposalFile) console.log(`\n📋  VP proposal ready (${d}): ${proposalFile.webViewLink}`);
           } catch (err) {
             console.error(`Package proposal error (${d}):`, err.message);
@@ -1482,7 +1502,7 @@ app.get('/run/:destination?', async (req, res) => {
         if (rateFolder && vpFolder) {
           console.log(`\n🛑  Building stop sale report — ${d}…`);
           try {
-            const ssFile = await buildStopSaleReport(d, rateFolder, vpFolder, runDate, saleName);
+            const ssFile = await buildStopSaleReport(d, rateFolder, vpFolder, runDate, saleName, (meta.isCustom && d === dest) ? { label: meta.label, nights: meta.nights } : {});
             if (ssFile) console.log(`\n🛑  Stop sale report ready (${d}): ${ssFile.webViewLink}`);
           } catch (err) {
             console.error(`Stop sale report error (${d}):`, err.message);

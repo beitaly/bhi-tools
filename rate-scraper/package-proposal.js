@@ -126,7 +126,9 @@ async function parseXlsTab(xlsBuffer, tabIndex) {
   // Using a name is preferred for robustness — 5★ XLS files have a variable
   // number of hotel tabs before '7 nts'/'9 nts'/'12 nts', so a fixed index breaks.
   let ws;
-  if (typeof tabIndex === 'string') {
+  if (tabIndex instanceof RegExp) {
+    ws = wb.worksheets.find(w => tabIndex.test(w.name));
+  } else if (typeof tabIndex === 'string') {
     ws = wb.getWorksheet(tabIndex);
   } else {
     ws = wb.worksheets[tabIndex - 1];
@@ -1557,7 +1559,82 @@ async function buildItalissimo3Proposal(driveSpreadsheetIds, proposalFolderId, r
   });
 }
 
-async function buildPackageProposal(destination, driveSpreadsheetIds, proposalFolderId, runDate, saleName) {
+// ─── GENERIC builder (destinations defined in the ops portal) ─────────────────
+// Same pricing and layout as the hand-built destinations, driven by the scraped
+// rate files: per-night AVG/MIN across hotels from the "7 nts" tab,
+// package = nights × per-night + experiences, sell = cost × 1.0738.
+const ALL_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+async function listXlsInFolder(folderId) {
+  const drive = getDriveClient();
+  const files = [];
+  let pageToken;
+  do {
+    const res = await drive.files.list({
+      q: `'${folderId}' in parents and trashed=false and (mimeType='application/vnd.ms-excel' or mimeType='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' or name contains '.xls')`,
+      fields: 'nextPageToken, files(id, name)',
+      supportsAllDrives: true,
+      includeItemsFromAllDrives: true,
+      pageToken,
+    });
+    files.push(...(res.data.files || []));
+    pageToken = res.data.nextPageToken;
+  } while (pageToken);
+  return files;
+}
+
+/** Pure pricing step (exported for testing): rates = { month: { avg, min } } per night. */
+function computeGenericMonthData(rates, nightsList, expCost) {
+  const pkgDefs = {}, monthData = {};
+  for (const n of nightsList) {
+    const key = `${n}nts`;
+    pkgDefs[key] = { label: `${n} nts`, expTotal: expCost };
+    monthData[key] = {};
+    for (const month of ALL_MONTHS) {
+      const r = rates[month];
+      if (!r || r.avg == null) continue;
+      const accNetto    = r.avg * n;
+      const accNettoMin = (r.min ?? r.avg) * n;
+      const blended = sellPrice((accNetto + accNettoMin) / 2, expCost);
+      monthData[key][month] = { min: sellPrice(accNettoMin, expCost), blended, vp27: blended, vp26: null };
+    }
+  }
+  return { pkgDefs, monthData };
+}
+
+async function buildGenericProposal(opts) {
+  const { label, tier, nights, expCost, rateFolderId, fileIds, outputFolderId, runDate, saleName } = opts;
+  const nightsList = (nights && nights.length) ? nights : [5, 7];
+  const exp = Number.isFinite(expCost) ? expCost : 0;
+  console.log(`\n📦  Building generic VP package proposal — ${label}…`);
+
+  let ids = fileIds && fileIds.length ? fileIds : null;
+  if (!ids) ids = (await listXlsInFolder(rateFolderId)).map(f => f.id);
+  if (!ids.length) { console.warn(`  ⚠  No rate files found for ${label} — skipping proposal`); return null; }
+
+  // Per-night rates from the "7 nts" tab (name match, then any "nts" tab)
+  let rates = await readXlsMediaRates(ids, /^\s*7\s*n/i);
+  if (!Object.keys(rates).length) rates = await readXlsMediaRates(ids, /nts/i);
+  if (!Object.keys(rates).length) { console.warn(`  ⚠  No rates parsed from ${ids.length} file(s) — skipping proposal`); return null; }
+
+  const { pkgDefs, monthData } = computeGenericMonthData(rates, nightsList, exp);
+  const usedMonths = ALL_MONTHS.filter(m => Object.values(monthData).some(md => md[m]));
+
+  const title = `${saleName ? saleName + ' — ' : ''}VP 2027 — ${label} — Package Proposal — ${runDate}`;
+  const { ssId, webViewLink, tabIds } = await createSpreadsheetWithTabs(title, outputFolderId, ['Proposal']);
+  await writeProposalTab({
+    ssId, sheetId: tabIds['Proposal'] ?? 0, tabName: 'Proposal',
+    pkgDefs, monthData, title, runDate, tier: '', variantLabel: tier ? `${tier}` : '',
+    notes: 'MIN = min netto pp × (1 + 6%×1.23)  |  Blended = (AVG+MIN)/2 pp × (1 + 6%×1.23)  |  ' +
+           'VP 2027 = Blended sell (no contract yet)  |  No VP 2026 reference for this destination  |  ' +
+           `Experience cost: €${exp}pp  |  Per-night rates from the scraped "7 nts" tab, scaled to each stay length  |  VAT on BHI margin only`,
+    usedMonths,
+  });
+  console.log(`  ✓ Proposal sheet: ${webViewLink}`);
+  return { id: ssId, webViewLink };
+}
+
+async function buildPackageProposal(destination, driveSpreadsheetIds, proposalFolderId, runDate, saleName, genericOpts) {
   const ids = Array.isArray(driveSpreadsheetIds) ? driveSpreadsheetIds : (driveSpreadsheetIds ? [driveSpreadsheetIds] : []);
 
   switch (destination) {
@@ -1586,6 +1663,7 @@ async function buildPackageProposal(destination, driveSpreadsheetIds, proposalFo
       return buildItalissimo3Proposal(ids, proposalFolderId, runDate, saleName);
 
     default:
+      if (genericOpts) return buildGenericProposal({ ...genericOpts, outputFolderId: proposalFolderId, runDate, saleName });
       console.log(`  ℹ  Package proposal not implemented for '${destination}' — skipping.`);
       return null;
   }
@@ -1593,6 +1671,8 @@ async function buildPackageProposal(destination, driveSpreadsheetIds, proposalFo
 
 module.exports = {
   buildPackageProposal,
+  buildGenericProposal,
+  computeGenericMonthData,
   VP2026,
   LAGHI_VARIANTS,
   SARDEGNA_PACKAGES,
