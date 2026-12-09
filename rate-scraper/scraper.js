@@ -18,6 +18,60 @@ const express = require('express');
 const { buildPackageProposal } = require('./package-proposal');
 const { buildStopSaleReport }  = require('./stop-sale');
 
+// ─── Run log reporting → portal worker → Supabase scraper_runs ────────────────
+// Each /run, /proposal, /stopsale request may carry ?run_id=<uuid>. Console output produced
+// while handling it (tracked via AsyncLocalStorage) is batched and POSTed to the worker.
+const { AsyncLocalStorage } = require('async_hooks');
+const runLogStore = new AsyncLocalStorage();
+const LOG_URL = process.env.SCRAPER_LOG_URL;        // e.g. https://<worker>/scraper-log
+const LOG_SECRET = process.env.SCRAPER_LOG_SECRET;
+
+async function postRunLog(ctx, extra = {}) {
+  if (!LOG_URL || !LOG_SECRET) return;
+  const lines = ctx.buf.splice(0, ctx.buf.length);
+  if (!lines.length && !extra.status && !extra.summary) return;
+  try {
+    await fetch(LOG_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-scraper-secret': LOG_SECRET },
+      body: JSON.stringify({ run_id: ctx.id, lines, ...extra }),
+    });
+  } catch (_) { ctx.buf.unshift(...lines); }
+}
+
+for (const [fn, level] of [['log', 'info'], ['warn', 'info'], ['error', 'error']]) {
+  const orig = console[fn].bind(console);
+  console[fn] = (...args) => {
+    orig(...args);
+    const ctx = runLogStore.getStore();
+    if (!ctx) return;
+    const msg = args.map(a => typeof a === 'string' ? a : (a && a.stack) || JSON.stringify(a)).join(' ').replace(/\x1b\[[0-9;]*m/g, '').trim();
+    if (!msg) return;
+    if (ctx.buf.length < 2000) ctx.buf.push({ t: new Date().toISOString(), level, msg: msg.slice(0, 600) });
+    if (level === 'error') ctx.hadError = true;
+  };
+}
+
+/** Run fn with log capture for runId (no-op wrapper if runId is missing/invalid). */
+function withRunLog(runId, fn) {
+  if (!/^[0-9a-f-]{36}$/i.test(runId || '')) return Promise.resolve().then(fn).catch(e => console.error(`Fatal: ${e.message}`));
+  const ctx = { id: runId, buf: [], hadError: false };
+  return runLogStore.run(ctx, async () => {
+    const timer = setInterval(() => postRunLog(ctx), 10000);
+    postRunLog(ctx, { status: 'running' });
+    try {
+      const out = await fn();
+      clearInterval(timer);
+      await postRunLog(ctx, { status: ctx.hadError ? 'failed' : 'success' });
+      return out;
+    } catch (err) {
+      clearInterval(timer);
+      console.error(`Fatal: ${err.message}`);
+      await postRunLog(ctx, { status: 'failed' });
+    }
+  });
+}
+
 // ─── Configuration ──────────────────────────────────────────────────────────
 
 const BASE_URL = 'https://hotels.bestholidaysinitaly.com';
@@ -1373,6 +1427,7 @@ app.get('/proposal/:destination?', async (req, res) => {
   console.log(`\n📊  VP proposal triggered — destination: ${dest}, sale: ${saleName || '(none)'}`);
   res.json({ status: 'started', destination: dest, sale: saleName, ts: new Date().toISOString() });
 
+  withRunLog(req.query.run_id, async () => {
   let vpFolder = VP_FOLDERS[dest];
   let rateFolderId = null;
   if (client) {
@@ -1393,11 +1448,12 @@ app.get('/proposal/:destination?', async (req, res) => {
     return;
   }
 
-  buildPackageProposal(dest, ssIds, vpFolder, runDate, saleName, genericOpts)
+  await buildPackageProposal(dest, ssIds, vpFolder, runDate, saleName, genericOpts)
     .then(file => {
       if (file) console.log(`\n📋  VP proposal ready (${dest}): ${file.webViewLink}`);
     })
     .catch(err => console.error(`Package proposal error (${dest}):`, err.message));
+  });
 });
 
 // GET /stopsale/:dest?sale=...&client=...  → build stop sale report only (no scrape)
@@ -1412,6 +1468,7 @@ app.get('/stopsale/:destination?', async (req, res) => {
   console.log(`\n🛑  Stop sale triggered — destination: ${dest}, sale: ${saleName || '(none)'}`);
   res.json({ status: 'started', destination: dest, sale: saleName, ts: new Date().toISOString() });
 
+  withRunLog(req.query.run_id, async () => {
   if (client) {
     try { const f = await resolveClientFolders(client, dest); rateFolder = f.rateFolderId; vpFolder = f.clientFolderId; }
     catch (err) { console.error(`  ✗ ${err.message}`); return; }
@@ -1421,11 +1478,12 @@ app.get('/stopsale/:destination?', async (req, res) => {
     return;
   }
 
-  buildStopSaleReport(dest, rateFolder, vpFolder, runDate, saleName, meta.isCustom ? { label: meta.label, nights: meta.nights } : {})
+  await buildStopSaleReport(dest, rateFolder, vpFolder, runDate, saleName, meta.isCustom ? { label: meta.label, nights: meta.nights } : {})
     .then(file => {
       if (file) console.log(`\n🛑  Stop sale report ready (${dest}): ${file.webViewLink}`);
     })
     .catch(err => console.error(`Stop sale report error (${dest}):`, err.message));
+  });
 });
 
 // Global lock — only one scrape (or stopsale/proposal) may use the browser at a time.
@@ -1449,7 +1507,8 @@ app.get('/run/:destination?', async (req, res) => {
   res.json({ status: 'queued', destination: dest || 'all', from: startFrom, to: endAt, ts: new Date().toISOString() });
 
   // Chain onto the global queue so concurrent /run requests run sequentially
-  scrapeQueue = scrapeQueue.then(async () => {
+  const runId = req.query.run_id;
+  scrapeQueue = scrapeQueue.then(() => withRunLog(runId, () => Promise.resolve().then(async () => {
       // With a client name, files go to Proposals/<Client>/<Destination>/ and outputs to Proposals/<Client>/
       let folders = null;
       if (client && dest) {
@@ -1512,7 +1571,7 @@ app.get('/run/:destination?', async (req, res) => {
         }
       }
     })
-    .catch(err => console.error('Fatal scraper error:', err));
+    ));
 });
 
 const PORT = process.env.PORT || 3000;
